@@ -1,7 +1,7 @@
 # Checks the public sources against the latest released packages, as a user
 # would use them: the release's signature and checksums, then every
 # single-file example through the released compiler, on Linux and on a real
-# Windows machine. DRAFT: not yet run.
+# Windows machine.
 name: check-release
 
 on:
@@ -61,10 +61,12 @@ jobs:
         run: |
           cd dl
           sha256sum --check --ignore-missing "$GITHUB_WORKSPACE/releases/$VERSION/Windows/SHA256SUMS"
+      - name: Extract the package
+        shell: pwsh
+        run: Expand-Archive -Path "dl/leonardo-$env:VERSION-windows-x64.zip" -DestinationPath dl
       - name: Check every example with the released compiler
         shell: bash
         run: |
-          unzip -q dl/leonardo-$VERSION-windows-x64.zip -d dl
           for f in examples/*.leo; do
             echo "::group::$f"
             dl/leonardo-windows-x64/leonardo-c.exe check "$f"
