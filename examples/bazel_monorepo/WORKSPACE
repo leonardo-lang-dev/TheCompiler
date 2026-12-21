@@ -1,0 +1,45 @@
+workspace(name = "leonardo_bazel_example")
+
+# Real (external) usage would point local_repository/http_archive at
+# wherever your project vendors or fetches the leonardo repo/a released
+# rules_leonardo archive from — this example lives inside the leonardo
+# repo itself, so it just references its parent directory directly.
+local_repository(
+    name = "leonardo_repo",
+    path = "../..",
+)
+
+load("@leonardo_repo//bazel/leonardo:repositories.bzl", "leonardo_register_toolchain")
+
+# LEONARDO_DIST_DIR should point at an extracted Leonardo distribution
+# directory (distribution/build-linux-x64.sh's output layout) — this
+# example defaults to the one already built alongside this checkout.
+# See bazel/leonardo/README.md for the http_archive-based variant once
+# real releases exist.
+leonardo_register_toolchain(
+    dist_dir = "/home/user/leonardo/distribution/leonardo-linux-x64",
+)
+
+# rules_pkg — used by pod/BUILD.bazel to assemble the container-image
+# payload (leonardo runtime + assets + a built app) as a hermetic tarball,
+# handed off to a plain `docker build` for the actual OCI image (see
+# pod/README.md for why rules_oci itself isn't used: its own dependency
+# chain — aspect_bazel_lib, bazel_features, bazel_skylib, package_metadata,
+# platforms, tar.bzl — is bzlmod-first, and this network's outbound policy
+# blocks bcr.bazel.build the same way it blocks mirror.bazel.build).
+# rules_pkg's OWN dependency chain is far shallower — just bazel_skylib +
+# platforms, both with a github.com release-asset fallback URL already
+# baked into rules_pkg_dependencies() itself.
+load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "rules_pkg",
+    sha256 = "d250924a2ecc5176808fc4c25d5cf5e9e79e6346d79d5ab1c493e289e722d1d0",
+    urls = [
+        "https://github.com/bazelbuild/rules_pkg/releases/download/0.10.1/rules_pkg-0.10.1.tar.gz",
+    ],
+)
+
+load("@rules_pkg//:deps.bzl", "rules_pkg_dependencies")
+
+rules_pkg_dependencies()

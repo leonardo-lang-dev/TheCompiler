@@ -1,0 +1,128 @@
+# Automates the manual `docker run`/`docker network create` sequence
+# documented in README.md's own "Build"/"Run: N nodes" sections into one
+# `docker compose up`. Same image (`leo-cluster-node`, built exactly per
+# README's own `docker build` step — this file does NOT build it, only
+# runs it), same per-node CLI flags, same DNS mechanism (compose creates
+# one bridge network per project automatically with per-service-name
+# embedded DNS, replacing README's manual `docker network create
+# leo-cluster-net` step — a node's `--gossip-node=node-a:58600` resolves
+# exactly the same way either way).
+#
+# NODE_ID/CA_PATH/CERT_PATH/KEY_PATH env vars (duplicating the same
+# values already passed as --node-id=/--ca=/--cert=/--key= CLI flags —
+# see main.leo's own header comment for why: cluster.bootstrap.leo's own
+# copies of these paths are private statics, not exposed to a developer
+# module) are what main.leo's `dispatch_loop` workload reads to drive
+# real cross-node `place_and_dispatch` calls each round, independent of
+# gossip/membership — see README.md's "Workload: real cross-node
+# dispatch" section for how to watch it and what it proves.
+#
+# No `depends_on: condition: service_healthy` — the distroless base
+# image (see Dockerfile's own header comment) has no shell/curl to run a
+# HEALTHCHECK with, and none is actually needed for correctness:
+# cluster.gossip's own reconnect ticker (`try_reconnect_seed`,
+# sdk/cluster/gossip.leo) already retries a failed initial join
+# periodically, exactly the gap README's manual walkthrough papers over
+# with a `sleep 2` between `docker run` calls. `depends_on` here only
+# gives a sane container START order, not a readiness guarantee.
+services:
+  node-a:
+    image: leo-cluster-node
+    hostname: node-a
+    environment:
+      NODE_ID: node-a
+      CA_PATH: /app/certs/ca.pem
+      CERT_PATH: /app/certs/node-a.pem
+      KEY_PATH: /app/certs/node-a.key
+    command:
+      - --cluster=enabled
+      - --ca=/app/certs/ca.pem
+      - --cert=/app/certs/node-a.pem
+      - --key=/app/certs/node-a.key
+      - --rpc-port=58600
+      - --obs-port=58700
+      - --my-host=node-a
+      - --node-id=node-a
+      - --cluster-id=leo-demo-cluster
+    ports:
+      - "58700:58700"
+
+  node-b:
+    image: leo-cluster-node
+    hostname: node-b
+    depends_on:
+      - node-a
+    environment:
+      NODE_ID: node-b
+      CA_PATH: /app/certs/ca.pem
+      CERT_PATH: /app/certs/node-b.pem
+      KEY_PATH: /app/certs/node-b.key
+    command:
+      - --cluster=enabled
+      - --ca=/app/certs/ca.pem
+      - --cert=/app/certs/node-b.pem
+      - --key=/app/certs/node-b.key
+      - --rpc-port=58600
+      - --obs-port=58700
+      - --my-host=node-b
+      - --node-id=node-b
+      - --cluster-id=leo-demo-cluster
+      - --gossip-node=node-a:58600
+    ports:
+      - "58701:58700"
+
+  node-c:
+    image: leo-cluster-node
+    hostname: node-c
+    depends_on:
+      - node-a
+      - node-b
+    environment:
+      NODE_ID: node-c
+      CA_PATH: /app/certs/ca.pem
+      CERT_PATH: /app/certs/node-c.pem
+      KEY_PATH: /app/certs/node-c.key
+    command:
+      - --cluster=enabled
+      - --ca=/app/certs/ca.pem
+      - --cert=/app/certs/node-c.pem
+      - --key=/app/certs/node-c.key
+      - --rpc-port=58600
+      - --obs-port=58700
+      - --my-host=node-c
+      - --node-id=node-c
+      - --cluster-id=leo-demo-cluster
+      - --gossip-node=node-a:58600
+      - --gossip-node2=node-b:58600
+    ports:
+      - "58702:58700"
+
+  # Joins only node-a/node-b (the two available seed slots) — never
+  # node-c directly. Same "learns node-c purely via gossip's transitive
+  # peer-list propagation" case README.md's own manual 4-node walkthrough
+  # validates.
+  node-d:
+    image: leo-cluster-node
+    hostname: node-d
+    depends_on:
+      - node-a
+      - node-b
+    environment:
+      NODE_ID: node-d
+      CA_PATH: /app/certs/ca.pem
+      CERT_PATH: /app/certs/node-d.pem
+      KEY_PATH: /app/certs/node-d.key
+    command:
+      - --cluster=enabled
+      - --ca=/app/certs/ca.pem
+      - --cert=/app/certs/node-d.pem
+      - --key=/app/certs/node-d.key
+      - --rpc-port=58600
+      - --obs-port=58700
+      - --my-host=node-d
+      - --node-id=node-d
+      - --cluster-id=leo-demo-cluster
+      - --gossip-node=node-a:58600
+      - --gossip-node2=node-b:58600
+    ports:
+      - "58703:58700"

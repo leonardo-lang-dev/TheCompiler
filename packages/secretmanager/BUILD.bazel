@@ -1,0 +1,21 @@
+load("//bazel/leonardo:defs.bzl", "leonardo_library", "leonardo_test")
+
+leonardo_library(
+    name = "secret",
+    srcs = ["secret.leo"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "secret_test",
+    srcs = ["secret_test.leo"],
+    deps = [":secret"],
+    module_name = "tests.secretmanager_secret_test",
+)
+
+leonardo_library(
+    name = "secretmanager",
+    srcs = ["secretmanager.leo"],
+    deps = [":secret"],
+    visibility = ["//visibility:public"],
+)

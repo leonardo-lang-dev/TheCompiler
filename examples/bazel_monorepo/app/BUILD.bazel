@@ -1,0 +1,22 @@
+load("@leonardo_repo//bazel/leonardo:defs.bzl", "leonardo_binary", "leonardo_test")
+
+leonardo_binary(
+    name = "app",
+    srcs = ["main.leo"],
+    deps = [
+        "//greeter",
+        "//mathutils",
+    ],
+    module_name = "examples.app.main",
+    visibility = ["//pod:__pkg__"],
+)
+
+leonardo_test(
+    name = "app_test",
+    srcs = ["main.leo"],
+    deps = [
+        "//greeter",
+        "//mathutils",
+    ],
+    module_name = "examples.app.main",
+)

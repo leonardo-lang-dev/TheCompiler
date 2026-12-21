@@ -1,0 +1,21 @@
+load("//bazel/leonardo:defs.bzl", "leonardo_library", "leonardo_test")
+
+leonardo_library(
+    name = "sigv4",
+    srcs = ["sigv4.leo"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "sigv4_test",
+    srcs = ["sigv4_test.leo"],
+    deps = [":sigv4"],
+    module_name = "tests.sigv4_test",
+)
+
+leonardo_library(
+    name = "s3",
+    srcs = ["s3.leo"],
+    deps = [":sigv4"],
+    visibility = ["//visibility:public"],
+)

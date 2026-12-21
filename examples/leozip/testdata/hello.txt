@@ -1,0 +1,7 @@
+Hello from Leonardo's own zip/unzip utility!
+
+This whole file — the DEFLATE compressor and decompressor, the CRC-32
+checksum, and the ZIP container format itself (local file headers,
+central directory, end-of-central-directory record) — is written
+entirely in Leonardo. No zlib, no miniz, no C compression library
+anywhere in the chain.

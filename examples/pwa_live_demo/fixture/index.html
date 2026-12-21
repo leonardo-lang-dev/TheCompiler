@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leonardo Live Backend</title>
+  <meta name="description" content="A PWA backed by Leonardo's native REST/gRPC callable APIs, running on a live cluster, hot-deployable with zero downtime.">
+  <meta name="theme-color" content="#0a0d13">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <img class="mark" src="/icon.svg" alt="">
+      <div class="titles">
+        <h1>Leonardo Live Backend</h1>
+        <div class="sub mono" id="node-label">connecting&hellip;</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill" id="status-pill"><span class="dot"></span><span id="status-text">connecting</span></span>
+      <button class="install" id="install-btn">Install</button>
+    </header>
+
+    <div class="hero" id="hero">
+      <div class="hero-label">Live from <span class="mono">examples.pwa_live_demo.logic</span></div>
+      <div class="hero-text" id="greeting-text">&mdash;</div>
+      <div class="hero-hint">Hot-deploy this module and watch the text above change on its own, no reload.</div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile accent">
+        <div class="label">Peers</div>
+        <div class="value mono" id="stat-peers">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Tokens</div>
+        <div class="value mono" id="stat-tokens">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Tasks</div>
+        <div class="value mono" id="stat-tasks">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Updated</div>
+        <div class="value mono" id="stat-updated" style="font-size:16px">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="section-label">Observability &mdash; live from <span class="mono">cluster.custom_metrics</span>, also scraped as real Prometheus counters on <span class="mono">--obs-port</span></div>
+    <div class="tiles">
+      <div class="tile">
+        <div class="label">GET /api/greeting</div>
+        <div class="value mono" id="stat-greeting-calls">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">GET /api/primes</div>
+        <div class="value mono" id="stat-primes-calls">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">POST /api/sort</div>
+        <div class="value mono" id="stat-sort-calls">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="panels one">
+      <div class="panel">
+        <h2>Peers</h2>
+        <table>
+          <thead>
+            <tr><th>Node</th><th>Host</th><th>RTT</th><th>Cap</th></tr>
+          </thead>
+          <tbody id="peers-body">
+            <tr><td colspan="4" class="empty">no data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      polls <code>/api/dashboard</code> every 2s &middot; installable &middot; works offline showing last-known state
+      <br>
+      native REST door: <code>GET /api/greeting</code> &middot; <code>GET /api/primes/&#123;a&#125;/&#123;b&#125;</code> &middot; <code>POST /api/sort</code>
+      &middot; observability: <code>GET /metrics</code> &middot; <code>GET /metrics/prometheus</code> &middot; <code>GET /health/ready</code>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

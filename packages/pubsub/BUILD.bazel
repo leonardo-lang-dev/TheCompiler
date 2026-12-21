@@ -1,0 +1,56 @@
+load("//bazel/leonardo:defs.bzl", "leonardo_library", "leonardo_test")
+
+leonardo_library(
+    name = "topic",
+    srcs = ["topic.leo"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "topic_test",
+    srcs = ["topic_test.leo"],
+    deps = [":topic"],
+    module_name = "tests.pubsub_topic_test",
+)
+
+leonardo_library(
+    name = "subscription",
+    srcs = ["subscription.leo"],
+    deps = [":topic"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "subscription_test",
+    srcs = ["subscription_test.leo"],
+    deps = [":topic", ":subscription"],
+    module_name = "tests.pubsub_subscription_test",
+)
+
+leonardo_library(
+    name = "grpc_wire",
+    srcs = ["grpc_wire.leo"],
+    deps = [":topic", ":subscription"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "grpc_wire_test",
+    srcs = ["grpc_wire_test.leo"],
+    deps = [":topic", ":subscription", ":grpc_wire"],
+    module_name = "tests.pubsub_grpc_wire_test",
+)
+
+leonardo_library(
+    name = "pubsub",
+    srcs = ["pubsub.leo"],
+    deps = [":topic", ":subscription"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "pubsub_client_test",
+    srcs = ["pubsub_client_test.leo"],
+    deps = [":topic", ":subscription", ":pubsub"],
+    module_name = "tests.pubsub_client_test",
+)

@@ -1,0 +1,19 @@
+routes:
+  - path: /health
+    verb: GET
+    handler: health
+  - path: /book
+    verb: GET
+    handler: get_book
+  - path: /orders
+    verb: POST
+    handler: submit_order
+  - path: /orders/{id}
+    verb: GET
+    handler: get_order
+  - path: /orders/{id}
+    verb: DELETE
+    handler: cancel_order
+  - path: /trades
+    verb: GET
+    handler: get_trades

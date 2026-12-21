@@ -1,0 +1,63 @@
+{
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:param}: ${3:Type}) -> ${4:ReturnType}",
+      "\treturn ${0}"
+    ],
+    "description": "Function declaration"
+  },
+  "Sync function": {
+    "prefix": "syncfn",
+    "body": [
+      "sync fn ${1:name}(${2:param}: ${3:Type}) -> ${4:ReturnType}",
+      "\treturn ${0}"
+    ],
+    "description": "sync fn declaration (runs on caller's node/thread, no write-back)"
+  },
+  "Interface": {
+    "prefix": "interface",
+    "body": [
+      "interface ${1:Name}",
+      "\t${2:Type}: ${3:field}",
+      "",
+      "\tfn ${4:method}() -> ${5:ReturnType}",
+      "\t\treturn ${0}"
+    ],
+    "description": "Interface declaration (private fields, encapsulated behavior)"
+  },
+  "Type": {
+    "prefix": "type",
+    "body": ["type ${1:Name}(${2:field}: ${3:Type})"],
+    "description": "Record type declaration (public fields, no behavior)"
+  },
+  "Match": {
+    "prefix": "match",
+    "body": [
+      "match ${1:expr}",
+      "\t${2:Pattern}(${3:x}: ${4:Type}) =>",
+      "\t\t${0}"
+    ],
+    "description": "match statement"
+  },
+  "Loop": {
+    "prefix": "loop",
+    "body": ["loop", "\t${0}"],
+    "description": "loop statement"
+  },
+  "Stream": {
+    "prefix": "stream",
+    "body": ["stream ${1:name}(${2:Type})", "\t${0}"],
+    "description": "Inline stream declaration"
+  },
+  "Try/catch": {
+    "prefix": "try",
+    "body": [
+      "try",
+      "\t${1}",
+      "catch ${2:e}: ${3:ErrorType}",
+      "\t${0}"
+    ],
+    "description": "try/catch block"
+  }
+}

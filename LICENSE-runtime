@@ -1,0 +1,88 @@
+Leonardo Runtime License 1.0
+
+NOTE — this license governs ONLY the contents of this runtime/ directory.
+Every other component of this repository (the compiler, the standard
+library, examples, tooling, and documentation) is licensed under the
+Leonardo Community License 1.0 — see the LICENSE file at the repository
+root, which is a materially different, much more permissive license.
+Don't assume the terms here apply outside this directory, and don't
+assume the root LICENSE's grant of copy/modify rights applies inside it.
+
+Licensor:      Gennaro Buccini
+Licensed Work: The contents of this runtime/ directory: Leonardo's C
+               runtime (memory management, scheduler, networking,
+               checkpointing, and every other file under this path),
+               including all versions and releases.
+
+## Plain-language summary (not part of the binding terms below)
+
+The runtime's source is published here for transparency and auditability
+— you can read it, build it, and run official, unmodified releases of it
+to execute Leonardo programs. What you can't do is copy it into another
+project, modify it and distribute your own version, or fork it into a
+competing runtime — unlike the compiler and standard library, which are
+openly forkable under the root LICENSE. If you want to fix a bug or add a
+feature, submit it as a contribution (e.g. a pull request) for the
+Licensor to review and, at the Licensor's discretion, include in the one
+official runtime — that's the intended path for community involvement
+here, not independent forking. The military-use restriction from the root
+LICENSE (section 7) applies here too, in full, regardless of anything else
+in this file.
+
+If anything below conflicts with this summary, the terms below control.
+
+## Terms
+
+1. **Grant.** Subject to the restrictions below, the Licensor grants you a
+   non-exclusive, royalty-free, worldwide right to: (a) read, study, and
+   compile the Licensed Work from source; and (b) use an official,
+   unmodified build of the Licensed Work — whether built by you from this
+   unmodified source, or obtained as a prebuilt binary from the Licensor —
+   to compile and run Leonardo programs, including for commercial
+   purposes.
+
+2. **No copying, modification, or redistribution.** Except as provided in
+   section 1 or section 3, you may NOT: copy the Licensed Work, or any
+   substantial portion of it, into another project or codebase; modify
+   the Licensed Work; create derivative works based on the Licensed Work;
+   or distribute the Licensed Work, modified or unmodified, to any third
+   party, whether standalone or bundled with other software — with the
+   sole exception that distributing an OFFICIAL, unmodified build of the
+   Licensed Work as obtained from the Licensor, alongside your own
+   software that uses it, is permitted (e.g. bundling the official
+   runtime binary with an application you ship).
+
+3. **Contributions.** You may prepare a modified version of the Licensed
+   Work solely for the purpose of proposing it to the Licensor as a
+   contribution (for example, via a pull request against the Licensor's
+   own repository), and may retain a local copy for that purpose during
+   the review process. This is the only circumstance in which preparing a
+   modified version of the Licensed Work is permitted under this License.
+   By submitting a contribution, you grant the Licensor a perpetual,
+   worldwide, royalty-free license to use, modify, and include it in the
+   Licensed Work under whatever terms the Licensor chooses, including
+   these terms. The Licensor is under no obligation to accept any
+   contribution.
+
+4. **No military or human-rights-violating use.** The restriction stated
+   in section 7 of the Leonardo Community License 1.0 (the root LICENSE)
+   applies to the Licensed Work in full, as though restated here, and is
+   not affected by anything else in this file.
+
+5. **Trademarks.** This License does not grant you rights to use
+   Licensor's trade names, trademarks, service marks, or product names,
+   except as required for reasonable and customary use in describing the
+   origin of the Licensed Work.
+
+6. **No warranty.** THE LICENSED WORK IS PROVIDED "AS IS", WITHOUT
+   WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE,
+   AND NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN
+   CONNECTION WITH THE LICENSED WORK OR THE USE OR OTHER DEALINGS IN THE
+   LICENSED WORK.
+
+7. **Termination.** Any use of the Licensed Work in violation of this
+   License automatically terminates your rights under it as of the date
+   of that use. Rights terminated under this section may be reinstated
+   only by written agreement with the Licensor.

@@ -1,0 +1,7 @@
+load("@leonardo_repo//bazel/leonardo:defs.bzl", "leonardo_library")
+
+leonardo_library(
+    name = "greeter",
+    srcs = ["greeting.leo"],
+    visibility = ["//visibility:public"],
+)

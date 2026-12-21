@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leonardo Cluster Dashboard</title>
+  <meta name="description" content="Live view of a Leonardo cluster's peers, tokens, and scheduled tasks.">
+  <meta name="theme-color" content="#0a0d13">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <img class="mark" src="/icon.svg" alt="">
+      <div class="titles">
+        <h1>Leonardo Cluster</h1>
+        <div class="sub mono" id="node-label">connecting&hellip;</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill" id="status-pill"><span class="dot"></span><span id="status-text">connecting</span></span>
+      <button class="install" id="install-btn">Install</button>
+    </header>
+
+    <div class="tiles">
+      <div class="tile accent">
+        <div class="label">Peers</div>
+        <div class="value mono" id="stat-peers">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Tokens</div>
+        <div class="value mono" id="stat-tokens">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Tasks</div>
+        <div class="value mono" id="stat-tasks">&mdash;</div>
+      </div>
+      <div class="tile">
+        <div class="label">Updated</div>
+        <div class="value mono" id="stat-updated" style="font-size:16px">&mdash;</div>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>Peers</h2>
+        <table>
+          <thead>
+            <tr><th>Node</th><th>Host</th><th>RTT</th><th>Cap</th></tr>
+          </thead>
+          <tbody id="peers-body">
+            <tr><td colspan="4" class="empty">no data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>Tasks</h2>
+        <table>
+          <thead>
+            <tr><th>Task</th><th>Peer</th><th>Heartbeat</th></tr>
+          </thead>
+          <tbody id="tasks-body">
+            <tr><td colspan="3" class="empty">no data yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>
+      auto-refreshes every 2s &middot; installable &middot; works offline showing last-known state
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

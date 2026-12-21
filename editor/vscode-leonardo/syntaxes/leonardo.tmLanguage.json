@@ -1,0 +1,184 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Leonardo",
+  "scopeName": "source.leonardo",
+  "fileTypes": [
+    "leo"
+  ],
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#fn-decl"
+    },
+    {
+      "include": "#type-decl"
+    },
+    {
+      "include": "#module-decl"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#function-call"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.leonardo",
+          "match": "#.*$"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.leonardo",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.leonardo",
+          "match": "\\\\[ntr0\\\\\"]"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.decimal.leonardo",
+          "match": "\\b\\d+\\.\\d+d\\b"
+        },
+        {
+          "name": "constant.numeric.float.leonardo",
+          "match": "\\b\\d+\\.\\d+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.leonardo",
+          "match": "\\b\\d+\\b"
+        }
+      ]
+    },
+    "fn-decl": {
+      "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.fn.leonardo"
+        },
+        "2": {
+          "name": "entity.name.function.leonardo"
+        }
+      }
+    },
+    "type-decl": {
+      "match": "\\b(type|interface|stream|exception|extern)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.leonardo"
+        },
+        "2": {
+          "name": "entity.name.type.leonardo"
+        }
+      }
+    },
+    "module-decl": {
+      "match": "\\b(module|import)\\s+([A-Za-z_][A-Za-z0-9_.]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.import.leonardo"
+        },
+        "2": {
+          "name": "entity.name.namespace.leonardo"
+        }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.other.leonardo",
+          "match": "\\b(?:type|interface|stream|exception|extern|fn)\\b"
+        },
+        {
+          "name": "keyword.control.leonardo",
+          "match": "\\b(?:return|match|loop|break|try|catch|raise|when|is|otherwise|bail|do)\\b"
+        },
+        {
+          "name": "storage.modifier.leonardo",
+          "match": "\\b(?:public|protected|local|sync|future|static|global|const|private)\\b"
+        },
+        {
+          "name": "support.function.builtin.leonardo",
+          "match": "\\b(?:push|pause|close|start)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.leonardo",
+          "match": "\\b(?:and|or|not)\\b"
+        },
+        {
+          "name": "keyword.operator.cast.leonardo",
+          "match": "\\b(?:as)\\b"
+        }
+      ]
+    },
+    "types": {
+      "name": "support.type.builtin.leonardo",
+      "match": "\\b(?:Int|Float|Decimal|Bool|String|Byte|Any|CChar|CShort|CInt|CLong|CSizeT|CFloat|CDouble|Array|Option|Result|Stream|Cursor|Promise)\\b"
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.leonardo",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "name": "support.function.builtin.leonardo",
+          "match": "\\b(?:None|Some|Ok|Err)\\b"
+        }
+      ]
+    },
+    "function-call": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "name": "entity.name.function.leonardo"
+    },
+    "operators": {
+      "name": "keyword.operator.leonardo",
+      "match": "->|=>|==|!=|<=|>=|[+\\-*/=<>]"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.comma.leonardo",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.colon.leonardo",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.accessor.leonardo",
+          "match": "\\."
+        }
+      ]
+    }
+  }
+}

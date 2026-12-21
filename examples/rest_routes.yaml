@@ -1,0 +1,10 @@
+routes:
+  - path: /users/{id}
+    verb: GET
+    handler: get_user
+  - path: /users
+    verb: POST
+    handler: create_user
+  - path: /health
+    verb: GET
+    handler: health

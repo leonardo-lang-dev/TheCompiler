@@ -1,0 +1,51 @@
+load("@leonardo_repo//bazel/leonardo:defs.bzl", "leonardo_binary")
+load("@rules_pkg//pkg:pkg.bzl", "pkg_tar")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "pkg_attributes")
+
+leonardo_binary(
+    name = "https_server",
+    srcs = ["main.leo"],
+    module_name = "examples.pwa_https_server",
+    visibility = ["//visibility:public"],
+)
+
+# Same fixed-/app/-path + exec-form-ENTRYPOINT pattern as ../pod/ (see its
+# BUILD.bazel/README.md for the two gotchas that pattern exists to work
+# around) — plus the fixture content and TLS cert fixtures this server
+# additionally needs, none of which the plain "app" pod required.
+pkg_files(
+    name = "https_pod_files",
+    srcs = [
+        "@leonardo_dist//:leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip",
+        ":https_server",
+        "fixture/index.html",
+        "fixture/styles.css",
+        "certs/ca.pem",
+        "certs/server.pem",
+        "certs/server.key",
+        "certs/client.pem",
+        "certs/client.key",
+    ],
+    renames = {
+        "@leonardo_dist//:leonardo": "app/leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip": "app/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip": "app/runtime-drivers.zip",
+        ":https_server": "app/https_server.zip",
+        "fixture/index.html": "app/fixture/index.html",
+        "fixture/styles.css": "app/fixture/styles.css",
+        "certs/ca.pem": "app/certs/ca.pem",
+        "certs/server.pem": "app/certs/server.pem",
+        "certs/server.key": "app/certs/server.key",
+        "certs/client.pem": "app/certs/client.pem",
+        "certs/client.key": "app/certs/client.key",
+    },
+    attributes = pkg_attributes(mode = "0755"),
+)
+
+pkg_tar(
+    name = "https_pod_payload",
+    srcs = [":https_pod_files"],
+    extension = "tar",
+)

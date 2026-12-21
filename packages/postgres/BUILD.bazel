@@ -1,0 +1,14 @@
+load("//bazel/leonardo:defs.bzl", "leonardo_library", "leonardo_test")
+
+leonardo_library(
+    name = "postgres",
+    srcs = ["message.leo"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "message_test",
+    srcs = ["message_test.leo"],
+    deps = [":postgres"],
+    module_name = "tests.postgres_message_test",
+)

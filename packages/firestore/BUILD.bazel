@@ -1,0 +1,56 @@
+load("//bazel/leonardo:defs.bzl", "leonardo_library", "leonardo_test")
+
+leonardo_library(
+    name = "value",
+    srcs = ["value.leo"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "value_test",
+    srcs = ["value_test.leo"],
+    deps = [":value"],
+    module_name = "tests.firestore_value_test",
+)
+
+leonardo_library(
+    name = "document",
+    srcs = ["document.leo"],
+    deps = [":value"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "document_test",
+    srcs = ["document_test.leo"],
+    deps = [":value", ":document"],
+    module_name = "tests.firestore_document_test",
+)
+
+leonardo_library(
+    name = "query",
+    srcs = ["query.leo"],
+    deps = [":value"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "query_test",
+    srcs = ["query_test.leo"],
+    deps = [":value", ":query"],
+    module_name = "tests.firestore_query_test",
+)
+
+leonardo_library(
+    name = "firestore",
+    srcs = ["firestore.leo"],
+    deps = [":value", ":document", ":query"],
+    visibility = ["//visibility:public"],
+)
+
+leonardo_test(
+    name = "firestore_client_test",
+    srcs = ["firestore_client_test.leo"],
+    deps = [":value", ":document", ":query", ":firestore"],
+    module_name = "tests.firestore_client_test",
+)

@@ -1,0 +1,1922 @@
+[
+  {
+    "module": "cluster.admin_cli",
+    "functions": [
+      {
+        "name": "run",
+        "params": "",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "cluster.bootstrap",
+    "functions": [
+      {
+        "name": "configure",
+        "params": "node_id: String, cluster_id: String, core_weight: Int, mem_weight_mb: Int, ca_path: String, cert_path: String, key_path: String, rpc_port: Int, obs_port: Int, gossip_node_host: String, gossip_node_port: Int, gossip_interval_ms: Int, driver_sig: String, gossip_node2_host: String, gossip_node2_port: Int, my_host: String",
+        "returnType": "()"
+      },
+      {
+        "name": "run",
+        "params": "",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "cluster.gossip",
+    "functions": [
+      {
+        "name": "configure",
+        "params": "node_id: String, core_weight: Int, mem_weight_mb: Int, ca_path: String, cert_path: String, key_path: String, interval_ms: Int, cluster_name: String, my_host: String, my_port: Int, seed_host: String, seed_port: Int, driver_sig: String",
+        "returnType": "()"
+      },
+      {
+        "name": "run_one_round",
+        "params": "",
+        "returnType": "Array(GossipRound)"
+      },
+      {
+        "name": "start_ticker",
+        "params": "",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "cluster.network",
+    "functions": [
+      {
+        "name": "configure_cluster",
+        "params": "node_id: String, ca_path: String, cert_path: String, key_path: String",
+        "returnType": "()"
+      },
+      {
+        "name": "configure",
+        "params": "port: Int, handler_qualified_name: String",
+        "returnType": "()"
+      },
+      {
+        "name": "apply_entry",
+        "params": "e: ConfigEntry",
+        "returnType": "()"
+      },
+      {
+        "name": "on_peer_departed",
+        "params": "node_id: String",
+        "returnType": "()"
+      },
+      {
+        "name": "apply_snapshot",
+        "params": "snap: ConfigSnapshot",
+        "returnType": "()"
+      },
+      {
+        "name": "snapshot",
+        "params": "",
+        "returnType": "ConfigSnapshot"
+      },
+      {
+        "name": "start_reannounce_ticker",
+        "params": "",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "cluster.observability",
+    "functions": [
+      {
+        "name": "bind",
+        "params": "port: Int",
+        "returnType": "Result(Bool)"
+      },
+      {
+        "name": "is_ready",
+        "params": "",
+        "returnType": "Bool"
+      },
+      {
+        "name": "handle_one",
+        "params": "conn: TcpConnection",
+        "returnType": "Result(Bool)"
+      },
+      {
+        "name": "serve_background",
+        "params": "",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "cluster.protocol",
+    "functions": [
+      {
+        "name": "pack_request_header",
+        "params": "h: RequestHeader",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_response_header",
+        "params": "h: ResponseHeader",
+        "returnType": "Array(Byte)"
+      }
+    ]
+  },
+  {
+    "module": "cluster.rpc",
+    "functions": [
+      {
+        "name": "join",
+        "params": "seed: Peer, ca_path: String, cert_path: String, key_path: String, cluster_name: String, node_id: String, my_host: String, my_port: Int, driver_sig: String",
+        "returnType": "Result(PeerExchange)"
+      },
+      {
+        "name": "request_slot",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, node_id: String, n: Int",
+        "returnType": "Result(Token)"
+      },
+      {
+        "name": "send_heartbeat",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, task_id: String",
+        "returnType": "Result(Ack)"
+      },
+      {
+        "name": "revoke_token",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, token_id: String",
+        "returnType": "Result(Ack)"
+      },
+      {
+        "name": "gossip_leave",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, node_id: String",
+        "returnType": "Result(Ack)"
+      },
+      {
+        "name": "exchange_peers",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, self_sample: PeerSample",
+        "returnType": "Result(PeerSample)"
+      },
+      {
+        "name": "admin_list",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, requester: String",
+        "returnType": "Result(AdminListResponse)"
+      },
+      {
+        "name": "admin_shutdown",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, scope: String",
+        "returnType": "Result(Ack)"
+      },
+      {
+        "name": "admin_inspect",
+        "params": "peer: Peer, ca_path: String, cert_path: String, key_path: String, metric: String",
+        "returnType": "Result(AdminInspectResponse)"
+      },
+      {
+        "name": "handle_one",
+        "params": "conn: TlsConnection, on_join: fn(JoinRequest",
+        "returnType": "PeerExchange, on_slot: fn(SlotRequest) -> Token, on_dispatch: fn(DispatchRequest) -> TaskResult, on_heartbeat: fn(HeartbeatRequest) -> Ack, on_revoke: fn(RevokeRequest) -> Ack, on_leave: fn(LeaveNotice) -> Ack, on_peer_exchange: fn(PeerSample) -> PeerSample, on_dispatch_async: fn(AsyncDispatch) -> Ack, on_task_result: fn(TaskResultNotice) -> Ack, on_admin_list: fn(AdminListRequest) -> AdminListResponse, on_admin_shutdown: fn(AdminShutdownRequest) -> Ack, on_admin_inspect: fn(AdminInspectRequest) -> AdminInspectResponse, on_driver_msg: fn(Array(Byte)) -> Array(Byte)) -> Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "cluster.scheduler",
+    "functions": [
+      {
+        "name": "configure",
+        "params": "node_id: String, cluster_name: String, core_weight: Int, mem_weight_mb: Int, ca_path: String, cert_path: String, key_path: String, driver_sig: String",
+        "returnType": "()"
+      },
+      {
+        "name": "choose_placement",
+        "params": "slots_needed: Int",
+        "returnType": "Option(String)"
+      },
+      {
+        "name": "on_join",
+        "params": "req: JoinRequest",
+        "returnType": "PeerExchange"
+      },
+      {
+        "name": "on_slot",
+        "params": "req: SlotRequest",
+        "returnType": "Token"
+      },
+      {
+        "name": "on_dispatch",
+        "params": "req: DispatchRequest",
+        "returnType": "TaskResult"
+      },
+      {
+        "name": "on_dispatch_async",
+        "params": "req: AsyncDispatch",
+        "returnType": "Ack"
+      },
+      {
+        "name": "on_task_result",
+        "params": "req: TaskResultNotice",
+        "returnType": "Ack"
+      },
+      {
+        "name": "on_heartbeat",
+        "params": "req: HeartbeatRequest",
+        "returnType": "Ack"
+      },
+      {
+        "name": "on_revoke",
+        "params": "req: RevokeRequest",
+        "returnType": "Ack"
+      },
+      {
+        "name": "on_leave",
+        "params": "req: LeaveNotice",
+        "returnType": "Ack"
+      },
+      {
+        "name": "on_peer_exchange",
+        "params": "req: PeerSample",
+        "returnType": "PeerSample"
+      },
+      {
+        "name": "on_admin_list",
+        "params": "req: AdminListRequest",
+        "returnType": "AdminListResponse"
+      },
+      {
+        "name": "on_admin_inspect",
+        "params": "req: AdminInspectRequest",
+        "returnType": "AdminInspectResponse"
+      },
+      {
+        "name": "on_admin_shutdown",
+        "params": "req: AdminShutdownRequest",
+        "returnType": "Ack"
+      },
+      {
+        "name": "should_keep_running",
+        "params": "",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "cluster.state",
+    "functions": [
+      {
+        "name": "upsert_peer",
+        "params": "node_id: String, host: String, port: Int, rtt_ms: Int, capacity: Int",
+        "returnType": "Bool"
+      },
+      {
+        "name": "merge_peer_telemetry",
+        "params": "node_id: String, host: String, port: Int, capacity: Int",
+        "returnType": "Bool"
+      },
+      {
+        "name": "remove_peer",
+        "params": "node_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "peer_exists",
+        "params": "node_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "peer_count",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "get_peer",
+        "params": "node_id: String",
+        "returnType": "Option(PeerInfo)"
+      },
+      {
+        "name": "list_peers",
+        "params": "",
+        "returnType": "Array(PeerInfo)"
+      },
+      {
+        "name": "dequeue_for_peer",
+        "params": "peer_id: String",
+        "returnType": "Option(Array(Byte))"
+      },
+      {
+        "name": "queue_len",
+        "params": "peer_id: String",
+        "returnType": "Int"
+      },
+      {
+        "name": "queue_capacity",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "issue_token",
+        "params": "peer_id: String, slots: Int, ttl_ms: Int, outbound: Bool",
+        "returnType": "Result(Token)"
+      },
+      {
+        "name": "consume_token_slot",
+        "params": "token_id: String",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "revoke_token",
+        "params": "token_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "token_valid",
+        "params": "token_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "token_count",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "register_task",
+        "params": "task_id: String, peer_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "heartbeat_task",
+        "params": "task_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "remove_task",
+        "params": "task_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "task_exists",
+        "params": "task_id: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "task_count",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "get_task",
+        "params": "task_id: String",
+        "returnType": "Option(TaskInfo)"
+      },
+      {
+        "name": "list_tasks",
+        "params": "",
+        "returnType": "Array(TaskInfo)"
+      }
+    ]
+  },
+  {
+    "module": "core.binary",
+    "functions": [
+      {
+        "name": "pack_u16",
+        "params": "n: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_u24",
+        "params": "n: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_u32",
+        "params": "n: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_u64",
+        "params": "n: Int",
+        "returnType": "Array(Byte)"
+      }
+    ]
+  },
+  {
+    "module": "core.bytes",
+    "functions": [
+      {
+        "name": "from_string",
+        "params": "s: String",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "is_digit",
+        "params": "b: Int",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "core.datatype.BloomFilter",
+    "functions": [
+      {
+        "name": "recommended_bits",
+        "params": "expected_items: Int, false_positive_rate: Float",
+        "returnType": "Int"
+      },
+      {
+        "name": "recommended_hashes",
+        "params": "expected_items: Int, bits: Int",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "core.datatype.HashMap",
+    "functions": [
+      {
+        "name": "empty_index",
+        "params": "cap: Int",
+        "returnType": "Array(Int)"
+      }
+    ]
+  },
+  {
+    "module": "core.datetime",
+    "functions": [
+      {
+        "name": "now",
+        "params": "",
+        "returnType": "DateTime"
+      },
+      {
+        "name": "from_epoch_millis",
+        "params": "ms: Int",
+        "returnType": "DateTime"
+      },
+      {
+        "name": "is_leap_year",
+        "params": "year: Int",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "core.json",
+    "functions": [
+      {
+        "name": "parse",
+        "params": "text: String",
+        "returnType": "Result(JsonValue)"
+      },
+      {
+        "name": "escape_string",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "stringify",
+        "params": "v: JsonValue",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "core.log",
+    "functions": [
+      {
+        "name": "level_debug",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "level_info",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "level_warn",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "level_error",
+        "params": "",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "core.math",
+    "functions": [
+      {
+        "name": "pi",
+        "params": "",
+        "returnType": "Float"
+      },
+      {
+        "name": "e",
+        "params": "",
+        "returnType": "Float"
+      },
+      {
+        "name": "abs_int",
+        "params": "x: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "abs_float",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "min_int",
+        "params": "a: Int, b: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "max_int",
+        "params": "a: Int, b: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "min_float",
+        "params": "a: Float, b: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "max_float",
+        "params": "a: Float, b: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "sign_int",
+        "params": "x: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "sign_float",
+        "params": "x: Float",
+        "returnType": "Int"
+      },
+      {
+        "name": "clamp_int",
+        "params": "x: Int, lo: Int, hi: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "clamp_float",
+        "params": "x: Float, lo: Float, hi: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "trunc",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "floor",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "ceil",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "round",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "gcd",
+        "params": "a: Int, b: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "lcm",
+        "params": "a: Int, b: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "pow_int",
+        "params": "base: Int, exp: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "factorial",
+        "params": "n: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "sqrt",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "exp",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "ln",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "log2",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "log10",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "pow",
+        "params": "base: Float, y: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "sin",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "cos",
+        "params": "x: Float",
+        "returnType": "Float"
+      },
+      {
+        "name": "tan",
+        "params": "x: Float",
+        "returnType": "Float"
+      }
+    ]
+  },
+  {
+    "module": "core.regex",
+    "functions": [
+      {
+        "name": "compile",
+        "params": "pattern: String",
+        "returnType": "Result(Regex)"
+      },
+      {
+        "name": "compile_with_options",
+        "params": "pattern: String, verbose: Bool, ignore_case: Bool",
+        "returnType": "Result(Regex)"
+      }
+    ]
+  },
+  {
+    "module": "core.strings",
+    "functions": [
+      {
+        "name": "is_empty",
+        "params": "s: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "char_at",
+        "params": "s: String, i: Int",
+        "returnType": "String"
+      },
+      {
+        "name": "starts_with",
+        "params": "s: String, prefix: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "ends_with",
+        "params": "s: String, suffix: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "index_of_from",
+        "params": "s: String, needle: String, from: Int",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "index_of",
+        "params": "s: String, needle: String",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "last_index_of",
+        "params": "s: String, needle: String",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "contains",
+        "params": "s: String, needle: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "find_all",
+        "params": "s: String, needle: String",
+        "returnType": "Array(Int)"
+      },
+      {
+        "name": "count",
+        "params": "s: String, needle: String",
+        "returnType": "Int"
+      },
+      {
+        "name": "equals_ignore_case",
+        "params": "a: String, b: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "split",
+        "params": "s: String, sep: String",
+        "returnType": "Array(String)"
+      },
+      {
+        "name": "split_whitespace",
+        "params": "s: String",
+        "returnType": "Array(String)"
+      },
+      {
+        "name": "lines",
+        "params": "s: String",
+        "returnType": "Array(String)"
+      },
+      {
+        "name": "trim_start",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "trim_end",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "trim",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "pad_left",
+        "params": "s: String, width: Int, pad: String",
+        "returnType": "String"
+      },
+      {
+        "name": "pad_right",
+        "params": "s: String, width: Int, pad: String",
+        "returnType": "String"
+      },
+      {
+        "name": "to_upper",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "to_lower",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "reverse",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "repeat",
+        "params": "s: String, n: Int",
+        "returnType": "String"
+      },
+      {
+        "name": "replace",
+        "params": "s: String, from: String, to: String",
+        "returnType": "String"
+      },
+      {
+        "name": "replace_first",
+        "params": "s: String, from: String, to: String",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "core.toml",
+    "functions": [
+      {
+        "name": "parse_manifest",
+        "params": "text: String",
+        "returnType": "Result(TomlManifest)"
+      },
+      {
+        "name": "parse_lockfile",
+        "params": "text: String",
+        "returnType": "Result(TomlLockfile)"
+      },
+      {
+        "name": "write_lockfile",
+        "params": "lock: TomlLockfile",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "core.uuid",
+    "functions": [
+      {
+        "name": "generate",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "generate_bytes",
+        "params": "",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "nil",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "is_valid",
+        "params": "s: String",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "core.xml",
+    "functions": [
+      {
+        "name": "parse",
+        "params": "text: String",
+        "returnType": "Result(XmlElement)"
+      }
+    ]
+  },
+  {
+    "module": "core.yaml",
+    "functions": [
+      {
+        "name": "parse",
+        "params": "text: String",
+        "returnType": "Result(YamlValue)"
+      }
+    ]
+  },
+  {
+    "module": "crypto.aes_gcm",
+    "functions": [
+      {
+        "name": "secure_random_bytes",
+        "params": "n: Int",
+        "returnType": "Array(Byte)"
+      }
+    ]
+  },
+  {
+    "module": "crypto.ec_p256",
+    "functions": [
+      {
+        "name": "generate_keypair",
+        "params": "",
+        "returnType": "EcP256KeyPair"
+      }
+    ]
+  },
+  {
+    "module": "crypto.encoding",
+    "functions": [
+      {
+        "name": "from_hex",
+        "params": "s: String",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "hex_value",
+        "params": "c: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "from_base64",
+        "params": "s: String",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "from_base64url",
+        "params": "s: String",
+        "returnType": "Array(Byte)"
+      }
+    ]
+  },
+  {
+    "module": "crypto.hashing",
+    "functions": [
+      {
+        "name": "hash_str",
+        "params": "s: String",
+        "returnType": "Int"
+      },
+      {
+        "name": "hash_int",
+        "params": "x: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "fnv1a64_str",
+        "params": "s: String",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "crypto.scram",
+    "functions": [
+      {
+        "name": "client_first_message",
+        "params": "username: String",
+        "returnType": "ScramClientFirst"
+      }
+    ]
+  },
+  {
+    "module": "crypto.signing",
+    "functions": [
+      {
+        "name": "generate_keypair",
+        "params": "",
+        "returnType": "Ed25519KeyPair"
+      }
+    ]
+  },
+  {
+    "module": "driver.loader",
+    "functions": [
+      {
+        "name": "bootstrap",
+        "params": "node_id: String, cluster_name: String, ca_path: String, cert_path: String, key_path: String, driver_config_json: String",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "io.console",
+    "functions": [
+      {
+        "name": "print",
+        "params": "s: String",
+        "returnType": "()"
+      },
+      {
+        "name": "println",
+        "params": "s: String",
+        "returnType": "()"
+      },
+      {
+        "name": "eprint",
+        "params": "s: String",
+        "returnType": "()"
+      },
+      {
+        "name": "eprintln",
+        "params": "s: String",
+        "returnType": "()"
+      },
+      {
+        "name": "read_line",
+        "params": "",
+        "returnType": "Option(String)"
+      }
+    ]
+  },
+  {
+    "module": "net.hpack",
+    "functions": [
+      {
+        "name": "encode_int",
+        "params": "value: Int, prefix_bits: Int, top_bits: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "encode_string",
+        "params": "s: String, use_huffman: Bool",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "static_table_entry",
+        "params": "index: Int",
+        "returnType": "Option(HttpHeader)"
+      },
+      {
+        "name": "new_dynamic_table",
+        "params": "max_size: Int",
+        "returnType": "DynamicTable"
+      }
+    ]
+  },
+  {
+    "module": "net.http",
+    "functions": [
+      {
+        "name": "find_byte",
+        "params": "s: String, target: Int, from: Int",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "parse_url",
+        "params": "url: String",
+        "returnType": "Option(UrlParts)"
+      },
+      {
+        "name": "parse_status",
+        "params": "status_line: String",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "parse_header_line",
+        "params": "line: String",
+        "returnType": "Option(HttpHeader)"
+      },
+      {
+        "name": "hex_digit_value",
+        "params": "c: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "parse_hex",
+        "params": "s: String",
+        "returnType": "Int"
+      },
+      {
+        "name": "find_header",
+        "params": "resp: HttpResponse, name: String",
+        "returnType": "Option(String)"
+      },
+      {
+        "name": "get",
+        "params": "url: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "post",
+        "params": "url: String, body: String",
+        "returnType": "Result(HttpResponse)"
+      }
+    ]
+  },
+  {
+    "module": "net.http_server",
+    "functions": [
+      {
+        "name": "reason_phrase",
+        "params": "status: Int",
+        "returnType": "String"
+      },
+      {
+        "name": "header",
+        "params": "name: String, value: String",
+        "returnType": "HttpHeader"
+      },
+      {
+        "name": "text_response",
+        "params": "status: Int, body: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "json_response",
+        "params": "status: Int, body: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "not_found",
+        "params": "",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "percent_decode",
+        "params": "s: String",
+        "returnType": "String"
+      },
+      {
+        "name": "is_safe_relative_path",
+        "params": "p: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "mime_type_for",
+        "params": "path: String",
+        "returnType": "String"
+      },
+      {
+        "name": "serve_static",
+        "params": "root_dir: String, request_path: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "not_modified",
+        "params": "",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "cache_control_header",
+        "params": "max_age_secs: Int",
+        "returnType": "HttpHeader"
+      },
+      {
+        "name": "service_worker_allowed_header",
+        "params": "scope: String",
+        "returnType": "HttpHeader"
+      },
+      {
+        "name": "serve_static_cached",
+        "params": "root_dir: String, req: HttpRequest, max_age_secs: Int",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "maybe_gzip",
+        "params": "req: HttpRequest, resp: HttpResponse",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "maybe_compress",
+        "params": "req: HttpRequest, resp: HttpResponse",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "parse_range_header",
+        "params": "value: String, total_len: Int",
+        "returnType": "Option(ByteRange)"
+      },
+      {
+        "name": "range_is_satisfiable",
+        "params": "r: ByteRange, total_len: Int",
+        "returnType": "Bool"
+      },
+      {
+        "name": "range_response",
+        "params": "req: HttpRequest, resp: HttpResponse",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "parse_query",
+        "params": "query: String",
+        "returnType": "Array(QueryParam)"
+      },
+      {
+        "name": "parse_request_line",
+        "params": "line: String",
+        "returnType": "Option(RequestLine)"
+      },
+      {
+        "name": "read_request",
+        "params": "conn: TcpConnection",
+        "returnType": "Result(HttpRequest)"
+      },
+      {
+        "name": "write_response",
+        "params": "conn: TcpConnection, resp: HttpResponse",
+        "returnType": "()"
+      },
+      {
+        "name": "write_response_keep_alive",
+        "params": "conn: TcpConnection, resp: HttpResponse, keep_open: Bool",
+        "returnType": "()"
+      },
+      {
+        "name": "wants_keep_alive",
+        "params": "req: HttpRequest",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "net.http2",
+    "functions": [
+      {
+        "name": "handle_connection",
+        "params": "recv: fn(Int",
+        "returnType": "Array(Byte), send: fn(Array(Byte)) -> Int, handler: fn(Http2Request) -> Http2Response) -> Result(())"
+      },
+      {
+        "name": "serve_tcp",
+        "params": "conn: TcpConnection, handler: fn(Http2Request",
+        "returnType": "Http2Response) -> Result(())"
+      },
+      {
+        "name": "serve_tls",
+        "params": "conn: TlsConnection, handler: fn(Http2Request",
+        "returnType": "Http2Response) -> Result(())"
+      }
+    ]
+  },
+  {
+    "module": "net.http2_frame",
+    "functions": [
+      {
+        "name": "pack_frame_header",
+        "params": "h: FrameHeader",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_window_update_payload",
+        "params": "increment: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_rst_stream_payload",
+        "params": "error_code: Int",
+        "returnType": "Array(Byte)"
+      },
+      {
+        "name": "pack_goaway_payload",
+        "params": "g: GoAway",
+        "returnType": "Array(Byte)"
+      }
+    ]
+  },
+  {
+    "module": "net.https_server",
+    "functions": [
+      {
+        "name": "read_request_tls",
+        "params": "conn: TlsConnection",
+        "returnType": "Result(HttpRequest)"
+      },
+      {
+        "name": "write_response_tls",
+        "params": "conn: TlsConnection, resp: HttpResponse",
+        "returnType": "()"
+      },
+      {
+        "name": "write_response_keep_alive_tls",
+        "params": "conn: TlsConnection, resp: HttpResponse, keep_open: Bool",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "net.rest",
+    "functions": [
+      {
+        "name": "parse_routes_yaml",
+        "params": "path: String",
+        "returnType": "Result(Array(RestRoute))"
+      },
+      {
+        "name": "is_param_segment",
+        "params": "seg: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "parse_body",
+        "params": "req: HttpRequest",
+        "returnType": "Result(JsonValue)"
+      },
+      {
+        "name": "ok_json",
+        "params": "body_json: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "status_json",
+        "params": "status: Int, body_json: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "bad_request",
+        "params": "message: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "not_found_route",
+        "params": "",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "method_not_allowed",
+        "params": "",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "internal_error",
+        "params": "message: String",
+        "returnType": "HttpResponse"
+      },
+      {
+        "name": "to_http_response",
+        "params": "r: RestResponse",
+        "returnType": "HttpResponse"
+      }
+    ]
+  },
+  {
+    "module": "net.rest_client",
+    "functions": [
+      {
+        "name": "call",
+        "params": "verb: String, url: String, body_json: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "get_json",
+        "params": "url: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "post_json",
+        "params": "url: String, body_json: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "put_json",
+        "params": "url: String, body_json: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "patch_json",
+        "params": "url: String, body_json: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "delete_json",
+        "params": "url: String",
+        "returnType": "Result(HttpResponse)"
+      },
+      {
+        "name": "parse_json_response",
+        "params": "resp: HttpResponse",
+        "returnType": "Result(JsonValue)"
+      }
+    ]
+  },
+  {
+    "module": "net.tcp",
+    "functions": [
+      {
+        "name": "wrap_listener_handle",
+        "params": "handle: Int",
+        "returnType": "TcpListener"
+      },
+      {
+        "name": "wrap_connection_handle",
+        "params": "handle: Int",
+        "returnType": "TcpConnection"
+      },
+      {
+        "name": "connect",
+        "params": "host: String, port: Int",
+        "returnType": "Result(TcpConnection)"
+      },
+      {
+        "name": "listen",
+        "params": "port: Int",
+        "returnType": "Result(TcpListener)"
+      }
+    ]
+  },
+  {
+    "module": "net.tls",
+    "functions": [
+      {
+        "name": "connect",
+        "params": "host: String, port: Int, ca_path: String, cert_path: String, key_path: String",
+        "returnType": "Result(TlsConnection)"
+      },
+      {
+        "name": "connect_client",
+        "params": "host: String, port: Int",
+        "returnType": "Result(TlsConnection)"
+      },
+      {
+        "name": "listen",
+        "params": "port: Int, ca_path: String, cert_path: String, key_path: String",
+        "returnType": "Result(TlsListener)"
+      }
+    ]
+  },
+  {
+    "module": "net.webpush",
+    "functions": [
+      {
+        "name": "generate_vapid_keys",
+        "params": "",
+        "returnType": "EcP256KeyPair"
+      },
+      {
+        "name": "vapid_keys_from_base64url",
+        "params": "private_key_b64: String, public_key_b64: String",
+        "returnType": "EcP256KeyPair"
+      },
+      {
+        "name": "parse_subscription",
+        "params": "json: JsonValue",
+        "returnType": "Result(PushSubscription)"
+      },
+      {
+        "name": "send",
+        "params": "subscription: PushSubscription, payload: String, vapid: EcP256KeyPair, subject: String, ttl_seconds: Int",
+        "returnType": "Result(HttpResponse)"
+      }
+    ]
+  },
+  {
+    "module": "net.websocket",
+    "functions": [
+      {
+        "name": "read_frame",
+        "params": "conn: TcpConnection",
+        "returnType": "Result(WsFrame)"
+      },
+      {
+        "name": "read_frame_tls",
+        "params": "conn: TlsConnection",
+        "returnType": "Result(WsFrame)"
+      },
+      {
+        "name": "compute_accept_key",
+        "params": "client_key: String",
+        "returnType": "String"
+      },
+      {
+        "name": "is_websocket_upgrade_request",
+        "params": "req: HttpRequest",
+        "returnType": "Bool"
+      },
+      {
+        "name": "websocket_version_ok",
+        "params": "req: HttpRequest",
+        "returnType": "Bool"
+      },
+      {
+        "name": "accept",
+        "params": "conn: TcpConnection, req: HttpRequest",
+        "returnType": "Result(WsConnection)"
+      },
+      {
+        "name": "accept_tls",
+        "params": "conn: TlsConnection, req: HttpRequest",
+        "returnType": "Result(WsConnectionTls)"
+      }
+    ]
+  },
+  {
+    "module": "net.websocket_client",
+    "functions": [
+      {
+        "name": "parse_ws_url",
+        "params": "url: String",
+        "returnType": "Option(UrlParts)"
+      },
+      {
+        "name": "connect_ws",
+        "params": "url: String",
+        "returnType": "Result(WsClientConnection)"
+      },
+      {
+        "name": "connect_wss",
+        "params": "url: String",
+        "returnType": "Result(WsClientConnectionTls)"
+      }
+    ]
+  },
+  {
+    "module": "os.fs",
+    "functions": [
+      {
+        "name": "open_read",
+        "params": "path: String",
+        "returnType": "Result(File)"
+      },
+      {
+        "name": "open_write",
+        "params": "path: String",
+        "returnType": "Result(File)"
+      },
+      {
+        "name": "open_append",
+        "params": "path: String",
+        "returnType": "Result(File)"
+      },
+      {
+        "name": "exists",
+        "params": "path: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "is_dir",
+        "params": "path: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "size",
+        "params": "path: String",
+        "returnType": "Option(Int)"
+      },
+      {
+        "name": "delete",
+        "params": "path: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "mkdir",
+        "params": "path: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "rename",
+        "params": "from: String, to: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "list_dir",
+        "params": "path: String",
+        "returnType": "Array(String)"
+      }
+    ]
+  },
+  {
+    "module": "os.process",
+    "functions": [
+      {
+        "name": "pid",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "env",
+        "params": "name: String",
+        "returnType": "Option(String)"
+      },
+      {
+        "name": "exit",
+        "params": "code: Int",
+        "returnType": "()"
+      },
+      {
+        "name": "command",
+        "params": "program: String",
+        "returnType": "ProcessBuilder"
+      }
+    ]
+  },
+  {
+    "module": "os.random",
+    "functions": [
+      {
+        "name": "seed",
+        "params": "s: Int",
+        "returnType": "()"
+      },
+      {
+        "name": "int",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "range",
+        "params": "min: Int, max: Int",
+        "returnType": "Int"
+      },
+      {
+        "name": "float",
+        "params": "",
+        "returnType": "Float"
+      }
+    ]
+  },
+  {
+    "module": "os.shell",
+    "functions": [
+      {
+        "name": "run",
+        "params": "cmd: String",
+        "returnType": "Option(ShellResult)"
+      }
+    ]
+  },
+  {
+    "module": "os.time",
+    "functions": [
+      {
+        "name": "now_millis",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "monotonic_millis",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "sleep_millis",
+        "params": "ms: Int",
+        "returnType": "()"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.builder",
+    "functions": [
+      {
+        "name": "build_container",
+        "params": "binary_path: String, package_path: String, registry_host: String, base_repo: String, base_tag: String",
+        "returnType": "Result(BuiltImage)"
+      },
+      {
+        "name": "push_container",
+        "params": "built: BuiltImage, registry_host: String, repo: String, tag: String, token: String",
+        "returnType": "Result(String)"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.cli",
+    "functions": [
+      {
+        "name": "run",
+        "params": "",
+        "returnType": "Int"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.cluster",
+    "functions": [
+      {
+        "name": "init_cluster",
+        "params": "name: String, seed: String",
+        "returnType": "Result(String)"
+      },
+      {
+        "name": "cluster_status",
+        "params": "name: String",
+        "returnType": "Result(String)"
+      },
+      {
+        "name": "drain_node",
+        "params": "node: String",
+        "returnType": "Result(Bool)"
+      },
+      {
+        "name": "remove_node",
+        "params": "node: String",
+        "returnType": "Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.config",
+    "functions": [
+      {
+        "name": "cluster_name",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "seed_node",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "ai_driver",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "model_source",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "model_id",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "model_volume",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "page_size",
+        "params": "",
+        "returnType": "Int"
+      },
+      {
+        "name": "stream_max_size",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "ca_path",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "cert_path",
+        "params": "",
+        "returnType": "String"
+      },
+      {
+        "name": "key_path",
+        "params": "",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.health",
+    "functions": [
+      {
+        "name": "liveness",
+        "params": "",
+        "returnType": "Bool"
+      },
+      {
+        "name": "readiness",
+        "params": "",
+        "returnType": "Bool"
+      },
+      {
+        "name": "cluster_metrics",
+        "params": "",
+        "returnType": "ClusterMetrics"
+      },
+      {
+        "name": "health_analyzer",
+        "params": "",
+        "returnType": "ClusterMetrics"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.oci",
+    "functions": [
+      {
+        "name": "pull_base",
+        "params": "registry_host: String, repo: String, tag: String",
+        "returnType": "Result(BaseImage)"
+      },
+      {
+        "name": "build_layer",
+        "params": "binary_path: String, package_path: String",
+        "returnType": "Result(LayerBuild)"
+      },
+      {
+        "name": "rebase",
+        "params": "base: BaseImage, new_layer_digest: String, new_layer_size: Int",
+        "returnType": "RebasedImage"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.registry",
+    "functions": [
+      {
+        "name": "bearer_auth",
+        "params": "www_authenticate: String, user: String, pass: String",
+        "returnType": "Result(String)"
+      },
+      {
+        "name": "get_manifest",
+        "params": "registry: String, repo: String, reference: String",
+        "returnType": "Result(ManifestFetch)"
+      },
+      {
+        "name": "get_referrers",
+        "params": "registry: String, repo: String, digest: String, artifact_type: String",
+        "returnType": "Result(JsonValue)"
+      },
+      {
+        "name": "get_blob",
+        "params": "registry: String, repo: String, digest: String",
+        "returnType": "Result(Array(Byte))"
+      },
+      {
+        "name": "blob_exists",
+        "params": "registry: String, repo: String, digest: String, token: String",
+        "returnType": "Bool"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.scaler",
+    "functions": [
+      {
+        "name": "generate_hpa_manifest",
+        "params": "deployment_name: String, min_replicas: Int, max_replicas: Int, target_cpu_percent: Int",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.signer",
+    "functions": [
+      {
+        "name": "find_referrer_digest",
+        "params": "index: JsonValue, artifact_type: String",
+        "returnType": "Option(String)"
+      }
+    ]
+  },
+  {
+    "module": "tools.deploy.updater",
+    "functions": [
+      {
+        "name": "rolling_update",
+        "params": "package: String, cluster_name: String",
+        "returnType": "Result(Bool)"
+      },
+      {
+        "name": "rollback",
+        "params": "cluster_name: String, version: String",
+        "returnType": "Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "tools.model.downloader",
+    "functions": [
+      {
+        "name": "ensure_model",
+        "params": "source: String, model_id: String, volume: String",
+        "returnType": "Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "tools.model.registry",
+    "functions": [
+      {
+        "name": "model_ready",
+        "params": "volume: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "acquire_lock",
+        "params": "volume: String",
+        "returnType": "Bool"
+      },
+      {
+        "name": "release_lock",
+        "params": "volume: String",
+        "returnType": "()"
+      },
+      {
+        "name": "write_ready_marker",
+        "params": "volume: String",
+        "returnType": "Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "tools.network.mtls",
+    "functions": [
+      {
+        "name": "generate_node_cert",
+        "params": "node_id: String, ca_key: String",
+        "returnType": "Result(String)"
+      },
+      {
+        "name": "verify_cert",
+        "params": "cert_path: String, ca_path: String",
+        "returnType": "Result(Bool)"
+      },
+      {
+        "name": "renew_cert",
+        "params": "node_id: String, ca_key: String",
+        "returnType": "Result(String)"
+      },
+      {
+        "name": "cert_manager_tick",
+        "params": "",
+        "returnType": "Result(Bool)"
+      }
+    ]
+  },
+  {
+    "module": "tools.network.policy",
+    "functions": [
+      {
+        "name": "generate_network_policy",
+        "params": "app_label: String, mtls_port: Int, health_port: Int",
+        "returnType": "String"
+      }
+    ]
+  },
+  {
+    "module": "tools.pkgmgr.cli",
+    "functions": [
+      {
+        "name": "normalize_git_source",
+        "params": "url: String",
+        "returnType": "String"
+      },
+      {
+        "name": "run",
+        "params": "",
+        "returnType": "Int"
+      }
+    ]
+  }
+]

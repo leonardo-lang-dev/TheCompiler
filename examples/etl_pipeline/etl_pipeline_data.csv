@@ -1,0 +1,13 @@
+id,device_id,ts,reading_type,value
+1,sensor-01,1700000001,temperature,22.5
+2,sensor-02,1700000002,humidity,55.0
+3,sensor-01,1700000003,temperature,36.2
+4,sensor-03,1700000004,pressure,1013.25
+5,sensor-02,1700000005,humidity,91.5
+6,sensor-04,1700000006,temperature,19.8
+7,sensor-01,1700000007,pressure,998.10
+8,bad-row-missing-field,1700000008,temperature
+9,sensor-05,not-a-timestamp,humidity,60.0
+10,sensor-06,1700000010,pressure,not-a-number
+11,sensor-02,1700000011,temperature,-5.0
+12,sensor-07,1700000012,humidity,42.3

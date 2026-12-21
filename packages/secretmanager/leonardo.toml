@@ -1,0 +1,3 @@
+[package]
+name = "gcp.secretmanager"
+version = "0.1.0"

@@ -1,0 +1,6 @@
+[package]
+name = "examples.kv_store"
+version = "0.1.0"
+
+[dependencies]
+s3 = { git = "https://github.com/leonardo-lang-dev/packages", rev = "main", path = "s3" }

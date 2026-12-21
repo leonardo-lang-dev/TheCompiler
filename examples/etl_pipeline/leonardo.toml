@@ -1,0 +1,6 @@
+[package]
+name = "examples.etl_pipeline"
+version = "0.1.0"
+
+[dependencies]
+db_postgres = { git = "https://github.com/leonardo-lang-dev/packages", rev = "main", path = "postgres" }

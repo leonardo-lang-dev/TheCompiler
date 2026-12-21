@@ -1,0 +1,14 @@
+{
+  "name": "Leonardo Cluster Dashboard",
+  "short_name": "Leonardo",
+  "description": "Live view of a Leonardo cluster's peers, tokens, and scheduled tasks — served directly by the node it's watching.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0d13",
+  "theme_color": "#0a0d13",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

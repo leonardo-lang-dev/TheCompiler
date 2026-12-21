@@ -1,0 +1,591 @@
+(* Leonardo Language — Grammatica Formale EBNF *)
+
+(* NEWLINE/INDENT/DEDENT sono prodotti dal lexer, non da un preprocessor
+   separato. All'interno di una coppia aperta di "(" o "[" (chiamate di
+   funzione, letterali array, liste di argomenti) un a-capo fisico è pura
+   continuazione di riga — non viene emesso alcun NEWLINE e l'indentazione
+   della riga di continuazione non conta, esattamente come in Python.
+   Questo è ciò che permette a una chiamata o a un letterale array di
+   estendersi su più righe fisiche, incluso il caso di una lambda inline
+   passata come argomento. Fa eccezione la lambda a blocco (`fn(x) -> ...`,
+   vedi lambda_expr sotto): il suo corpo richiede comunque NEWLINE/INDENT/
+   DEDENT reali, quindi la soppressione si sospende per la durata di quel
+   blocco anche se annidato dentro le parentesi di una chiamata. *)
+
+(* ============================================================ *)
+(* PROGRAMMA                                                     *)
+(* ============================================================ *)
+
+program         = module_decl , { import_decl } , { top_level_decl } ;
+
+module_decl     = [ "ai" ] , "module" , module_path ,
+                  [ "model" , STRING , [ "prompts" , STRING ] ] , NEWLINE ;
+(* "ai module ... model "nome"": un modulo che contiene agenti, con il suo
+   modello dichiarato una volta (docs/agent-design.md AI-D5); "prompts" nomina
+   il file JSON dei prompt, relativo al file sorgente (§3.4 P6). "ai",
+   "model" e "prompts" sono parole chiave solo qui; "model" è obbligatorio
+   dopo "ai module". *)
+import_decl     = "import" , module_path , NEWLINE ;
+module_path     = IDENT , { "." , IDENT } ;
+
+(* ============================================================ *)
+(* DICHIARAZIONI TOP LEVEL                                       *)
+(* ============================================================ *)
+
+top_level_decl  = type_decl
+                | interface_decl
+                | stream_decl
+                | exception_decl
+                | extern_block
+                | var_decl
+                | fn_decl
+                | agent_decl ;
+
+(* ============================================================ *)
+(* AGENTI (docs/agent-design.md §3)                              *)
+(* ============================================================ *)
+
+(* Solo in un "ai module". "agent" è parola chiave solo in testa alla
+   dichiarazione, seguita da nome e "("; le parole delle sezioni lo sono
+   solo all'inizio di una riga del corpo di un agente. Ordine: le sezioni
+   prima di "tools", il prompt per ultimo; l'ordine e i doppioni sono
+   verificati dal type checker (E061). *)
+agent_decl      = [ "public" ] , "agent" , IDENT ,
+                  "(" , [ param_list ] , ")" , [ "->" , type_expr ] , NEWLINE ,
+                  INDENT , { agent_section } , [ agent_prompt ] , DEDENT ;
+
+agent_section   = "instructions" , ( STRING , NEWLINE
+                                   | NEWLINE , INDENT , { STRING , NEWLINE } , DEDENT )
+                | ( "max_steps" | "max_tokens" | "timeout_ms" ) , INT , NEWLINE
+                | "parallel_calls" , NEWLINE
+                | "result" , IDENT , ":" , type_expr , NEWLINE
+                | "state" , NEWLINE , INDENT , { var_decl } , DEDENT
+                | "init" , NEWLINE , INDENT , { statement } , return_stmt , DEDENT
+                | "tools" , NEWLINE , INDENT , { tool_entry } , DEDENT ;
+
+(* Il prompt: righe di stringhe con espressioni di template "{nome}" e
+   "{nome.campo}"; "{{" e "}}" scrivono parentesi graffe letterali (P3). *)
+agent_prompt    = STRING , NEWLINE , { STRING , NEWLINE } ;
+
+(* Un tool: una funzione o un agente (un percorso, eventualmente con
+   parametri legati per nome) o una lambda con parametri tipizzati, seguiti
+   dalla forma di fallimento. Dopo una lambda a espressione la forma
+   appartiene alla voce, non al corpo della lambda; dopo una lambda a blocco
+   sta sulla riga che segue il blocco. Il commento di documentazione sopra
+   la voce è la descrizione del tool, con righe "# param: nome testo". *)
+tool_entry      = [ IDENT , "=" ] , tool_target , tool_failure , NEWLINE ;
+tool_target     = module_path , [ "(" , IDENT , ":" , expr ,
+                                       { "," , IDENT , ":" , expr } , ")" ]
+                | lambda_expr ;
+tool_failure    = "bail" | "otherwise" , expr | "retry" ;
+
+(* ============================================================ *)
+(* TIPI                                                          *)
+(* ============================================================ *)
+
+type_decl       = [ "public" ] , "type" , IDENT , "(" , param_list , ")" , NEWLINE ;
+
+interface_decl  = [ "public" ] , "interface" , IDENT ,
+                  [ "(" , type_param_list , ")" ] ,
+                  NEWLINE , INDENT ,
+                  [ "private" , "construct" , NEWLINE ] ,
+                  { interface_member } , DEDENT ;
+
+(* `[ "public" ]` on both `type_decl` and `interface_decl`: default
+   private, same-module-only — a `type`/`interface` referenced by name
+   from a DIFFERENT module (as a parameter/return/field type, or nested
+   in a generic type argument like `Array(Foo)`) without `public` is
+   E044. `type` gained this distinction later than `interface` did —
+   before that, every `type` was unconditionally cluster-wide with no
+   syntax to restrict it (see docs/status.md's migration writeup).
+
+   `private construct` (interface only): opt-in, body's first line only,
+   ORTHOGONAL to the `public`/private question above — it only gates
+   `TypeName(...)` construction from outside the declaring module (E024),
+   never whether the type name itself can be referenced as a parameter/
+   field/return type elsewhere (that's `public`'s own question, and a
+   `public interface` with `private construct` keeps that reference right
+   while still rejecting external construction). Same-module construction
+   (e.g. a factory function) is unaffected either way. `construct` is not
+   a reserved word; it is only meaningful in this exact position. *)
+
+type_param_list = IDENT , { "," , IDENT } ;
+
+interface_member = type_expr , ":" , IDENT , NEWLINE       (* field declaration *)
+                 | fn_decl ;                                (* method declaration *)
+
+(* FFI — extern block. The optional STRING_LIT names the library every
+   fn in the block resolves against at package-load time instead of
+   requiring the symbol to already be linked into the runtime binary:
+   "system:<name>" (OS dlopen by name) or "bundled:<name>" (embedded in
+   the package zip via `leonardo-c build --native-lib=<path>=<name>`).
+   Each following `<os> STRING_LIT` pair replaces it when building for
+   that system (`extern "system:libc.so.6" windows "system:ucrtbase.dll"`);
+   <os> is linux, windows, macos, android or ios, at most once each. *)
+extern_block    = "extern" , [ STRING_LIT , { extern_os , STRING_LIT } ] , NEWLINE ,
+                  INDENT , { extern_fn_decl } , DEDENT ;
+
+extern_os       = "linux" | "windows" | "macos" | "android" | "ios" ;
+
+extern_fn_decl  = "fn" , fn_name , "(" , [ param_list ] , ")" ,
+                  [ "->" , type_expr ] , NEWLINE ;
+
+type_expr       = scalar_type
+                | cabi_scalar_type
+                | generic_type
+                | "Array" , "(" , type_expr , ")"
+                | "Option" , "(" , type_expr , ")"
+                | "Result" , "(" , type_expr , ")"
+                | "Stream" , "(" , type_expr , ")"
+                | "Cursor" , "(" , type_expr , ")"
+                | "Promise" , "(" , type_expr , ")"
+                | fn_type
+                | pointer_type
+                | "()" ;
+
+(* Generic instantiation: Box(Int), Stack(String), HashMap(String, User), …
+   Map(K, V) is not a compiler builtin — use core.datatype.map.HashMap(K, V)
+   from the SDK, which resolves through this same production. *)
+generic_type    = IDENT , "(" , type_list , ")" ;
+
+(* Pointer type — FFI and internal SDK only; not serialisable *)
+pointer_type    = "*" , type_expr ;
+
+scalar_type     = "Int" | "Float" | "Decimal" | "Bool"
+                | "String" | "Byte" | "Any" ;
+
+(* C-ABI scalar types — exact C widths, for FFI signatures only (typeck
+   rejects them outside `extern fn`, `sync fn`/`local fn`, and local
+   variables — see CLAUDE.md). Converted to/from the native scalar_type
+   above only via explicit method calls (Int.to_c_int(), CInt.to_int(),
+   …), never implicitly. *)
+cabi_scalar_type = "CChar" | "CShort" | "CInt" | "CLong" | "CSizeT"
+                 | "CFloat" | "CDouble" ;
+
+fn_type         = "fn" , "(" , [ type_list ] , ")" , "->" , type_expr ;
+
+type_list       = type_expr , { "," , type_expr } ;
+
+(* ============================================================ *)
+(* VARIABILI                                                     *)
+(* ============================================================ *)
+
+var_decl        = [ var_modifier ] , type_expr , ":" , IDENT ,
+                  [ "=" , expr ] , NEWLINE ;
+
+var_modifier    = "static" | "const" | "global" | "private" ;
+(* "global": variabile cluster-distribuita, gestita da un driver a runtime
+   — distinta da "static", che resta node-local. Vedi docs/driver-model.md. *)
+
+(* ============================================================ *)
+(* FUNZIONI                                                      *)
+(* ============================================================ *)
+
+fn_decl         = [ fn_modifier ] , "fn" , fn_name ,
+                  "(" , [ fn_param_list ] , ")" ,
+                  [ "->" , type_expr ] ,
+                  NEWLINE , INDENT , fn_body , DEDENT ;
+
+(* fn_name accepts certain keywords as method names — the parser disambiguates *)
+fn_name         = IDENT | "push" | "close" | "pause" | "start"
+                | "loop" | "return" | "match" | "raise" | "try" ;
+
+fn_modifier     = "public"
+                | "local"
+                | "sync"
+                | "future"
+                | "future" , "local"
+                | "public" , "local"
+                | "public" , "sync"
+                | "public" , "future"
+                | "public" , "future" , "local"
+                | "protected"
+                | "protected" , "local"
+                | "protected" , "sync"
+                | "protected" , "future"
+                | "protected" , "future" , "local" ;
+(* nota: "local sync" e "sync local" non sono validi — sync implica già local *)
+(* nota: "future sync" non è valido — sync è esecuzione immediata sul thread
+   del chiamante, in diretta contraddizione con "non bloccare, esegui poi".
+   "future" e "local" sono invece ortogonali (compongono liberamente): il
+   primo decide QUANDO il chiamante attende il risultato, il secondo decide
+   SU QUALE nodo gira la chiamata — vedi leonardo-spec.md, "Deferred
+   execution — future e Promise(T)". *)
+(* nota: "protected" limita la chiamata ai moduli dello stesso package
+   (stesso prefisso di modulo fino al genitore) — compone con "local"/
+   "sync"/"future"/"future local" esattamente come "public", ma è
+   incompatibile con "public" stesso (visibilità cluster-wide contro
+   visibilità ristretta al package: errore di parsing). *)
+
+param_list      = param , { "," , param } ;
+param           = [ "const" ] , IDENT , ":" , type_expr ;
+
+(* Variadic parameters — fn_decl only. The trailing "..." reuses the SAME
+   "..." token already lexed as TokenKind::Spread for array-pattern
+   destructuring ([head, ...tail]) — no new lexeme. It must be the last
+   thing in the list: no name, no type (a variadic slot's whole purpose is
+   accepting mixed types, so a single per-slot type annotation would be
+   meaningless), and at most one per signature. Deliberately NOT part of
+   plain param_list: type_decl's field list, extern_fn_decl (C-ABI
+   varargs, if ever added, is a wholly different marshaling mechanism —
+   libffi-style, not this feature), lambda_expr (the implicit
+   "<fn name>.params" this mechanism relies on reads naturally for a
+   named fn; a lambda's name is a compiler-generated __anon_N), and
+   catch_clause's payload binding must all keep using the unmodified
+   param_list. stream_decl/stream_inline is a related but DIFFERENT
+   mechanism — see stream_element below, not this production — since a
+   stream's "(T)" is its pushed-element type, not a call-time argument
+   list; a stream is never "called" with arguments the way a fn is. *)
+fn_param_list   = param , { "," , param } , [ "," , "..." ]
+                | "..." ;
+
+fn_body         = { statement } , return_stmt ;
+
+return_stmt     = "return" , expr , NEWLINE ;
+
+(* ============================================================ *)
+(* STREAM                                                        *)
+(* ============================================================ *)
+
+stream_decl     = [ "public" ] , "stream" , IDENT ,
+                  "(" , stream_element , ")" ,
+                  NEWLINE , INDENT , stream_body , DEDENT ;
+
+(* A stream declares EITHER one fixed pushed type OR "..." — never a
+   prefix of fixed params followed by "..." the way fn_param_list has,
+   since a stream has no argument list to have a prefix of, only the one
+   slot it repeatedly pushes into. "..." here means the stream's element
+   type is VariadicParam: each `push` boxes its argument the same way a
+   variadic fn call boxes a trailing argument (see fn_param_list's own
+   comment and docs/leonardo-spec.md's "Heterogeneous streams") — same
+   "..." token, different production, because the shape it fits into is
+   different (one type-position, not a trailing-tail-of-a-list). *)
+stream_element  = param_list
+                | "..." ;
+
+stream_body     = { statement } ;
+
+stream_stmt     = "push" , expr , NEWLINE
+                | "pause" , NEWLINE
+                | "close" , NEWLINE ;
+
+(* stream inline dentro una funzione *)
+stream_inline   = "stream" , IDENT , "(" , stream_element , ")" ,
+                  NEWLINE , INDENT , stream_body , DEDENT ;
+
+(* ============================================================ *)
+(* ECCEZIONI                                                     *)
+(* ============================================================ *)
+
+exception_decl  = "exception" , IDENT , NEWLINE ;
+
+raise_stmt      = "raise" , IDENT ,
+                  [ "(" , [ arg_list ] , ")" ] , NEWLINE ;
+
+try_stmt        = "try" , NEWLINE , INDENT , { statement } , DEDENT ,
+                  { catch_clause } ;
+
+catch_clause    = "catch" , IDENT ,
+                  [ "(" , [ param_list ] , ")" ] ,
+                  NEWLINE , INDENT , { statement } , DEDENT ;
+
+(* ============================================================ *)
+(* STATEMENTS                                                    *)
+(* ============================================================ *)
+
+statement       = var_decl
+                | assign_stmt
+                | expr_stmt
+                | match_stmt
+                | loop_stmt
+                | try_stmt
+                | raise_stmt
+                | stream_stmt
+                | stream_inline
+                | sync_block
+                | do_block_stmt
+                | return_stmt
+                | break_stmt ;
+
+assign_stmt     = IDENT , "=" , expr , NEWLINE ;
+
+expr_stmt       = expr , NEWLINE ;
+
+sync_block      = "sync" , NEWLINE , INDENT , { statement } , DEDENT ;
+
+loop_stmt       = "loop" , NEWLINE , INDENT , { statement } , DEDENT ;
+
+(* do_block_stmt: explicit structured fiber parallelism — see
+   docs/labeled-do-design.md and docs/leonardo-spec.md's "do blocks"
+   section. Keyword-first, deliberately the same
+   KEYWORD IDENT NEWLINE INDENT body DEDENT shape stream_inline already
+   uses above (minus the parenthesized element type, which do doesn't
+   need) — NOT "IDENT ':' 'do'" as an earlier design sketch had it: that
+   shape collides with var_decl's own "TypeExpr ':' IDENT" grammar (type
+   before the colon, name after — see var_decl below), where the token
+   before the colon is parsed as a type and the one after as the bound
+   name. `label` here is an ordinary IDENT, scoped to the enclosing
+   function; it supports exactly one operation, `.await()` (postfix_expr
+   below — already generic, no grammar change needed there at all: a
+   `do` block's label typechecks to a new do-handle type that legal-
+   operand-checks the existing "." "await" "(" ")" production the same
+   way Promise(T) already does, per the type_expr Promise production
+   near the top of this file). *)
+do_block_stmt   = "do" , IDENT , NEWLINE , INDENT , { statement } , DEDENT ;
+
+(* break esce dal loop piu' interno; valido solo dentro un loop_stmt,
+   e non puo' attraversare un blocco try (E008) *)
+break_stmt      = "break" , NEWLINE ;
+
+(* ============================================================ *)
+(* PATTERN MATCHING                                              *)
+(* ============================================================ *)
+
+match_stmt      = "match" , expr , NEWLINE ,
+                  INDENT , { match_arm } , DEDENT ;
+
+match_arm       = pattern , "=>" , match_body ;
+
+match_body      = expr , NEWLINE                          (* singola riga — return implicito *)
+                | return_stmt                             (* singola riga — return esplicito *)
+                | break_stmt                              (* singola riga — esce dal loop *)
+                | NEWLINE , INDENT , { statement } ,
+                  return_stmt , DEDENT ;                  (* blocco — return esplicito *)
+
+pattern         = literal
+                | IDENT
+                | "_"
+                | "[]"
+                | "[" , IDENT , "]"
+                | "[" , IDENT , "," , "..." , IDENT , "]"
+                | "Some" , "(" , pattern , ")"
+                | "None"
+                | "Ok" , "(" , pattern , ")"
+                | "Err" , "(" , pattern , ")"
+                | "Err" , "(" , outcome_head , ")"        (* esito interrotto, docs/checkpoint-design.md §6.3 *)
+                | "true"
+                | "false"
+                | "==" , binary_expr ;              (* valore: confronta, non lega *)
+
+(* `== expr` — value pattern (docs/equality-design.md Q-D12.3): matches
+   when the scrutinee (or the Some/Ok/Err payload it sits in) `==` the
+   value of `expr`, the scrutinee on the left. Binds nothing, unlike a
+   bare IDENT, which is always a new binding. A level of arms that uses
+   it needs a catch-all arm there (E058). *)
+
+(* ============================================================ *)
+(* ESPRESSIONI                                                   *)
+(* ============================================================ *)
+
+expr            = lambda_expr
+                | when_expr
+                | binary_expr ;
+
+lambda_expr     = [ "sync" ] , "fn" , "(" , [ param_list ] , ")" ,
+                  ( "=>" , expr
+                  | "->" , NEWLINE , INDENT , { statement } , return_stmt , DEDENT ) ;
+
+(* `when` — expression-level guard dispatch (docs/leonardo-spec.md
+   "`when` — Expression-Level Guard Dispatch"). Unlike match_stmt, there
+   is no scrutinee: each when_arm's left side is its own Bool-valued
+   expr, evaluated top to bottom, first `true` wins. Every arm's right
+   side is a single expr — no statement blocks, no return, no
+   assignment; `when` IS the expression, its value is whichever arm's
+   right-hand side matched. The grammar is fully general (when_expr is a
+   normal expr alternative, legal wherever expr appears — including as a
+   bare statement, so a misplaced `when` parses cleanly into an
+   `Expr::When` and gets typeck's own clear E029 diagnostic instead of a
+   parse-error cascade), but v1's typechecker additionally restricts
+   *use sites* to a var_decl initializer or a return_stmt's value (E029)
+   — a scope decision, not a syntactic one, so lifting it later needs no
+   grammar change.
+
+   Two semantic rules with no grammar-level encoding, both enforced
+   structurally by the parser instead of a typeck diagnostic (there is
+   no way to build an `Expr::When` AST node that violates them — same
+   category as E010/E021, see CLAUDE.md's `Any` section): the final
+   when_default_arm is mandatory and always last (the parser's own
+   arm-parsing loop stops the moment it sees `_`, and reports a parse
+   error if none was found before DEDENT — an "E027" typeck code was
+   originally slated for this but never needed, since malformed input
+   can't reach typeck as a well-formed `Expr::When` in the first place).
+   Every arm's expr (including when_default_arm's), by contrast, IS a
+   typeck-level check (E028, since it genuinely needs type information
+   the parser doesn't have) — no coercion, exact match required. *)
+when_expr       = "when" , NEWLINE ,
+                  INDENT , { when_arm } , when_default_arm , DEDENT ;
+
+when_arm        = when_guard , "=>" , expr , NEWLINE ;
+
+when_default_arm = "_" , "=>" , expr , NEWLINE ;
+
+(* `when_guard` has no dedicated production — it's parsed as an ordinary
+   binary_expr (min_prec 1). `is`/`and`/`or` already compose correctly
+   through the normal precedence-climbing chain below (is_expr sits under
+   binary_expr, and `and`/`or` are ordinary binary_op entries), so
+   `result is Ok(v) and v > 100` falls out of the existing grammar with no
+   separate guard rule. *)
+when_guard      = binary_expr ;
+
+binary_expr     = otherwise_expr , { binary_op , otherwise_expr } ;
+
+(* `otherwise` / `bail` — Result(T,E)/Option(T) unwrap operators (docs/
+   leonardo-spec.md "otherwise — non-diverging default substitution" and
+   "bail and otherwise — flattening Result/Option chains"). Both occupy
+   the same precedence band — looser than `is` (is_expr), tighter than
+   every binary operator — and are mutually exclusive suffixes on the
+   same is_expr (an operand is either substituted or propagated, never
+   both).
+   `otherwise` is right-recursive, so it composes freely: `a otherwise b
+   otherwise c` reads as `a otherwise (b otherwise c)` — first success
+   wins, only the winning branch's side effects ever run.
+   `bail` is a single, non-chainable suffix (its own success value is a
+   plain unwrapped payload, not itself another Option/Result to bail
+   again) — legal anywhere syntactically, but restricted by typeck
+   (E032) to a plain named function body: a Leonardo lambda has no
+   syntactically declared return type, so there is nothing concrete for
+   `bail`'s failure path to construct inside one — see leonardo-spec.md's
+   "Two v1 constraints found during implementation" for the full
+   rationale (also covers why bare `bail`'s "E_src == E_target" can only
+   be assumed, never checked — Result(T)'s single-type-arg architecture
+   never tracks E at all). *)
+otherwise_expr  = is_expr , [ ( "otherwise" , otherwise_expr ) | bail_suffix ] ;
+
+bail_suffix     = "bail" , [ bail_arg ] , [ outcome_arms ] ;
+
+(* `fn.Interrupted(trail) => expr` arms (docs/checkpoint-design.md §6.2,
+   docs/checkpoint-epic-b.md B8): the call's `Interrupted` outcome is
+   handled in place, and the arm's value becomes the call's value (an arm
+   never exits). The block is outcome_arms only when its first line starts
+   with an outcome_head — so `match f() bail` followed by the match's own
+   arms is unaffected. Like `when`, the block ends the statement (no
+   separate NEWLINE follows). Inside brackets, where the lexer emits no
+   NEWLINE/INDENT, arms can't be written. A binding (not `_`) makes the
+   module import `core.fault` implicitly: it is a `core.fault.Trail`. *)
+outcome_arms    = NEWLINE , INDENT , outcome_arm , { outcome_arm } , DEDENT ;
+outcome_arm     = outcome_head , "=>" , expr , NEWLINE ;
+outcome_head    = IDENT , { "." , IDENT } , "." , "Interrupted" ,
+                  "(" , ( IDENT | "_" ) , ")" ;
+
+(* bail_arg = lambda_expr | is_expr — a bare/qualified function reference
+   (`IOError.from_parse_error`) is just an ordinary postfix-chain
+   expression, already covered by is_expr's own unary_expr → postfix_expr
+   descent; only the inline-lambda form needs its own alternative here.
+   A bare `bail` (no mapper) is unambiguous: whatever legally follows an
+   operand elsewhere in the grammar (NEWLINE, a binary operator, a
+   closing bracket, …) can never also be the start of a bail_arg, so no
+   lookahead beyond "does the next token start a lambda_expr or an
+   is_expr" is needed. *)
+bail_arg        = lambda_expr | is_expr ;
+
+(* `is` — pattern-test operator, evaluates to Bool. Reuses the existing
+   `pattern` production wholesale (no new pattern grammar); when the
+   pattern binds a name, that binding is a borrowed alias, not a new
+   owner, exactly like a match binding-arm's variable (docs/
+   ownership.md §8). Binds tighter than every binary operator (including
+   `and`/`or`), which is what lets `result is Ok(v) and v > 100` parse as
+   `BinOp(Is(result, Ok(v)), And, BinOp(v, Gt, 100))` — the binding is
+   visible for the rest of the enclosing when_arm: any further `and`/
+   `or`-chained is_expr terms in the same left-hand side, and the arm's
+   right-hand side — NOT merely "whatever expr syntactically contains
+   this is_expr" (too narrow a reading would miss `result is Ok(v) and v
+   > 100`'s own `v`, used by a sibling is_expr joined by `and`, not a
+   descendant of the one that binds it).
+
+   Legal anywhere syntactically (the grammar doesn't special-case it),
+   but restricted to a `when`-arm guard chain (the guard itself, or an
+   `and`/`or` chain within it) by E034 (typeck.rs) — a genuine
+   implementation-time correction to an earlier draft of this design,
+   which had `is` "standing on its own anywhere a Bool expr is legal."
+   That's not achievable without much heavier machinery: a pattern
+   test's binding only has a well-defined, SSA-dominated live range when
+   the branch structure testing it is a controlled one, which a
+   `when`-arm's guard chain already provides and a fully freestanding
+   `is` would not. See leonardo-spec.md's "is — pattern test inside a
+   when guard" for the restriction and its rationale in full. At most
+   one `is` clause per is_expr; combine several with `and`/`or` at the
+   binary_expr level.
+
+   Hazard, not enforced by this grammar: when_expr has no shared
+   scrutinee, so the same non-trivial (side-effecting or expensive)
+   expression tested via `is` in more than one when_arm is evaluated
+   once per arm, not once total — unlike match's single scrutinee
+   evaluation. Planned compiler warning W004 (docs/leonardo-spec.md's
+   `is` section) flags this; not yet implemented. *)
+is_expr         = unary_expr , [ "is" , pattern ] ;
+
+unary_expr      = [ unary_op ] , postfix_expr ;
+
+postfix_expr    = primary_expr , { postfix } ;
+
+postfix         = "." , IDENT                             (* accesso a campo *)
+                | "." , IDENT , "(" , [ arg_list ] , ")" (* chiamata metodo *)
+                | "(" , [ arg_list ] , ")"               (* chiamata funzione *)
+                | "." , "start"                          (* stream.start *)
+                | "." , "subscribe" , "(" , ")"          (* stream.subscribe() *)
+                | "." , "read" , "(" , ")"               (* ptr.read() *)
+                | "." , "await" , "(" , ")"               (* promise.await() *)
+                | "[" , expr , "]" ;                     (* accesso array *)
+
+primary_expr    = literal
+                | IDENT
+                | "(" , expr , ")"
+                | "Some" , "(" , expr , ")"
+                | "None"
+                | "Ok" , "(" , expr , ")"
+                | "Err" , "(" , expr , ")"
+                | "()" ;
+
+arg_list        = expr , { "," , expr } ;
+
+binary_op       = "+" | "-" | "*" | "/" | "%" 
+                | "==" | "!=" | "<" | ">" | "<=" | ">="
+                | "and" | "or" ;
+
+unary_op        = "-" | "not" ;
+
+(* ============================================================ *)
+(* LIFECYCLE STREAM                                              *)
+(* ============================================================ *)
+
+stream_lifecycle = "start" , "stream" , IDENT , NEWLINE
+                 | "pause" , "stream" , IDENT , NEWLINE ;
+
+(* ============================================================ *)
+(* LETTERALI                                                     *)
+(* ============================================================ *)
+
+literal         = INT_LIT
+                | FLOAT_LIT
+                | DECIMAL_LIT
+                | STRING_LIT
+                | BOOL_LIT
+                | array_lit ;
+
+array_lit       = "[" , [ expr , { "," , expr } ] , "]" ;
+
+BOOL_LIT        = "true" | "false" ;
+
+(* ============================================================ *)
+(* TERMINALI                                                     *)
+(* ============================================================ *)
+
+IDENT           = LETTER , { LETTER | DIGIT | "_" } ;
+INT_LIT         = DIGIT , { DIGIT } ;
+FLOAT_LIT       = DIGIT , { DIGIT } , "." , DIGIT , { DIGIT } ;
+DECIMAL_LIT     = DIGIT , { DIGIT } , "." , DIGIT , { DIGIT } , "d" ;
+STRING_LIT      = '"' , { ANY_CHAR } , '"' ;
+
+LETTER          = "a".."z" | "A".."Z" ;
+DIGIT           = "0".."9" ;
+ANY_CHAR        = ? qualsiasi carattere UTF-8 eccetto '"' ? ;
+
+NEWLINE         = "\n" ;
+INDENT          = ? aumento di indentazione ? ;
+DEDENT          = ? diminuzione di indentazione ? ;
+
+(* ============================================================ *)
+(* COMMENTI                                                      *)
+(* ============================================================ *)
+
+comment         = "#" , { ANY_CHAR } , NEWLINE ;

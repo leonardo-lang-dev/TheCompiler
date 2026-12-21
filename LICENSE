@@ -1,0 +1,139 @@
+Leonardo Community License 1.0
+
+NOTE — mixed licensing: this repository's runtime/ directory is licensed
+separately and more restrictively — see runtime/LICENSE. The terms below
+apply to every other component of this repository (the compiler, the
+standard library, examples, tooling, and documentation). The military-use
+restriction in section 7 below applies to the ENTIRE repository, runtime/
+included, regardless of which license file otherwise governs a given
+component.
+
+Licensor:        Gennaro Buccini
+Licensed Work:   Leonardo's compiler and standard library, as distributed
+                 in this repository (excluding runtime/, see the note
+                 above), including all versions and releases.
+Additional Use Grant: You may use, copy, modify, merge, publish,
+                 distribute, sublicense, and/or sell copies of the
+                 Licensed Work, and of software built using the Licensed
+                 Work, for any purpose, EXCEPT that you may not offer the
+                 Licensed Work itself — its compiler or standard library,
+                 in whole or in substantial part — to third parties as a
+                 hosted or managed service (for example, a "Leonardo
+                 Cloud" or "Leonardo-as-a-Service" offering run by anyone
+                 other than Licensor). Using the Licensed Work to build,
+                 run, and offer YOUR OWN product or service — including a
+                 commercial, paid one — is not restricted by this clause:
+                 the restriction applies only to offering Leonardo itself
+                 as the product.
+Change Date:     For each tagged release of the Licensed Work, four (4)
+                 years after that release's publication date (see this
+                 repository's docs/releases/<version>.md for each
+                 version's publication date).
+Change License:  Apache License, Version 2.0
+
+---
+
+## Plain-language summary (not part of the binding terms below)
+
+You can use Leonardo for anything — personal projects, internal tools,
+commercial products, paid services you build — for free, forever. You can
+fork the compiler and standard library, modify them, and contribute back
+(the runtime is different — see runtime/LICENSE). The one thing you can't
+do with the compiler/standard library is take Leonardo itself and resell
+it as a hosted platform in competition with the project (e.g. running
+"Leonardo-as-a-Service" and charging for it). Four years after each
+release, that release's hosting restriction lapses automatically and it
+becomes available under the Apache License 2.0 — a standard, unrestricted
+open-source license — so this is not a permanent lock-in.
+
+Two more restrictions apply everywhere, including the runtime: you may not
+distribute a modified compiler that secretly behaves differently from what
+it claims to (see section 6), and Leonardo may not be used in weapons
+systems or to violate the human-rights and arms-control instruments listed
+in section 7.
+
+If anything below conflicts with this summary, the terms below control.
+
+## Terms
+
+The Licensor hereby grants you the non-exclusive, royalty-free right to
+copy, modify, create derivative works of, redistribute, and use the
+Licensed Work, subject to the Additional Use Grant above and the
+limitations below.
+
+1. **Additional Use Grant.** Your rights under this License are limited by
+   the Additional Use Grant specified above. If your use of the Licensed
+   Work does not comply with the Additional Use Grant, you must obtain a
+   separate commercial license from the Licensor before that use.
+
+2. **Automatic conversion.** On the Change Date applicable to a given
+   version of the Licensed Work, the Additional Use Grant's restriction on
+   that version automatically terminates, and that version becomes
+   available to you under the terms of the Change License instead of this
+   License. This License continues to apply, unmodified, to any version of
+   the Licensed Work whose Change Date has not yet arrived.
+
+3. **Redistribution.** You may redistribute the Licensed Work, modified or
+   unmodified, provided you: (a) include a copy of this License with any
+   distribution; (b) do not remove or obscure any licensing, copyright, or
+   attribution notices in the Licensed Work; and (c) do not use this
+   License's name ("Leonardo Community License") to describe terms that
+   differ from those stated here.
+
+4. **Trademarks.** This License does not grant you rights to use
+   Licensor's trade names, trademarks, service marks, or product names,
+   except as required for reasonable and customary use in describing the
+   origin of the Licensed Work.
+
+5. **No warranty.** THE LICENSED WORK IS PROVIDED "AS IS", WITHOUT WARRANTY
+   OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM,
+   DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH
+   THE LICENSED WORK OR THE USE OR OTHER DEALINGS IN THE LICENSED WORK.
+
+6. **No malicious modification of the compiler.** You may modify and
+   distribute a modified version of the compiler component of the
+   Licensed Work, including for research, experimentation, or building a
+   competing toolchain. However, you may not distribute a modified
+   compiler that generates, injects, or emits functionality into compiled
+   output — including backdoors, unauthorized data exfiltration, or any
+   behavior differing from what a reasonable user of that modified
+   compiler would expect from its documentation or advertised behavior —
+   without prominently and conspicuously disclosing, in the modified
+   compiler's own name, version string, and documentation, that it has
+   been modified and precisely how. A modification that is clearly
+   disclosed is not a violation of this section regardless of its nature;
+   this section exists to prevent undisclosed supply-chain attacks via a
+   silently-trojaned compiler, not to restrict legitimate compiler
+   research or forks.
+
+7. **No military or human-rights-violating use.** Neither the Licensed
+   Work nor any software built using it may be used, in whole or in part,
+   in the design, development, testing, deployment, operation, or
+   maintenance of: (a) weapons, munitions, or weapons-targeting systems of
+   any kind; (b) any system whose primary purpose is to cause physical
+   harm to, or facilitate violence against, persons; or (c) any activity
+   that violates the Geneva Conventions of 1949 and their Additional
+   Protocols, the Arms Trade Treaty (2013), or the Universal Declaration
+   of Human Rights (1948). This restriction applies to the entire
+   contents of this repository, including the runtime component licensed
+   separately under runtime/LICENSE, regardless of which license file
+   otherwise governs a given component. This section is not intended to
+   restrict ordinary civilian, dual-use, or general-purpose technology
+   merely because a military organization is among its users or
+   customers — it restricts use FOR the purposes described in (a)-(c)
+   above, not use BY any particular category of organization.
+
+8. **Termination.** Any use of the Licensed Work in violation of the
+   Additional Use Grant, section 6, or section 7 automatically terminates
+   your rights under this License as of the date of that use. Rights
+   terminated under this section may be reinstated only by written
+   agreement with the Licensor.
+
+---
+
+Apache License 2.0 (the Change License referenced above) is available at
+https://www.apache.org/licenses/LICENSE-2.0 — once a given version's
+Change Date passes, that version's full text is additionally available
+under those terms with no further action required.

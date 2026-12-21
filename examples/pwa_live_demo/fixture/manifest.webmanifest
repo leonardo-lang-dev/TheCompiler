@@ -1,0 +1,14 @@
+{
+  "name": "Leonardo Live Backend",
+  "short_name": "Leonardo",
+  "description": "A PWA backed by Leonardo's native REST/gRPC callable APIs, running on a live cluster, hot-deployable with zero downtime.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0d13",
+  "theme_color": "#0a0d13",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

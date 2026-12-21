@@ -1,0 +1,48 @@
+load("@rules_pkg//pkg:pkg.bzl", "pkg_tar")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "pkg_attributes")
+
+# Places every payload file at a fixed /app/... path inside the image —
+# the Dockerfile's exec-form ENTRYPOINT hardcodes these same paths. No
+# entrypoint SCRIPT: distroless/cc has no shell at all, so a #!/bin/sh
+# shebang can't resolve (surfaces as a misleading "exec: no such file or
+# directory" — the missing file is /bin/sh, not the script itself).
+# Docker's JSON-array ENTRYPOINT form execve()s the target directly,
+# never through a shell, which is what actually works here.
+#
+# //app was built with --dep=greeter.zip/--dep=mathutils.zip (skips
+# re-bundling their compiled code into app.zip — see
+# bazel/leonardo/README.md's "--dep= at build time" note), so app.zip's
+# own manifest declares examples.greeter/examples.mathutils as EXTERNAL —
+# the runtime needs them loaded as separate --pkg= packages, the same
+# "--dep= alone isn't enough" two-part pattern that note documents,
+# playing out again here at RUN time instead of build time. //greeter
+# and //mathutils are hardcoded below since this example's dep set is
+# fixed and small; a general "package every transitive dep of this
+# leonardo_binary automatically" helper is the natural next step if this
+# needs to generalize to an app with many/varying deps.
+pkg_files(
+    name = "app_files",
+    srcs = [
+        "@leonardo_dist//:leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip",
+        "//app",
+        "//greeter",
+        "//mathutils",
+    ],
+    renames = {
+        "@leonardo_dist//:leonardo": "app/leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip": "app/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip": "app/runtime-drivers.zip",
+        "//app": "app/app.zip",
+        "//greeter": "app/greeter.zip",
+        "//mathutils": "app/mathutils.zip",
+    },
+    attributes = pkg_attributes(mode = "0755"),
+)
+
+pkg_tar(
+    name = "pod_payload",
+    srcs = [":app_files"],
+    extension = "tar",
+)

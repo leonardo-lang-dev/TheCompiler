@@ -1,0 +1,173 @@
+{
+  "name": "leonardo-lang",
+  "displayName": "Leonardo",
+  "description": "Syntax highlighting, diagnostics, code completion, and debugging for the Leonardo programming language.",
+  "version": "0.1.0",
+  "publisher": "leonardo-lang",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonardo-lang-dev/TheCompiler.git",
+    "directory": "editor/vscode-leonardo"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:leonardo",
+    "onDebugResolve:leonardo"
+  ],
+  "main": "./out/extension.js",
+  "extensionDependencies": [
+    "ms-vscode.cpptools"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "leonardo",
+        "aliases": [
+          "Leonardo",
+          "leonardo"
+        ],
+        "extensions": [
+          ".leo"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "leonardo",
+        "scopeName": "source.leonardo",
+        "path": "./syntaxes/leonardo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "leonardo",
+        "path": "./snippets/leonardo.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "leonardo.checkFile",
+        "title": "Leonardo: Check Current File"
+      },
+      {
+        "command": "leonardo.runFile",
+        "title": "Leonardo: Run Current File"
+      },
+      {
+        "command": "leonardo.debugFile",
+        "title": "Leonardo: Debug Current File"
+      }
+    ],
+    "configuration": {
+      "title": "Leonardo",
+      "properties": {
+        "leonardo.compilerPath": {
+          "type": "string",
+          "default": "leonardo-c",
+          "description": "Path to the leonardo-c compiler binary. Defaults to 'leonardo-c' on $PATH; falls back to target/debug/leonardo-c when the open workspace is a Leonardo compiler checkout."
+        },
+        "leonardo.runtimePath": {
+          "type": "string",
+          "default": "leonardo",
+          "description": "Path to the leonardo runtime loader binary. Defaults to 'leonardo' on $PATH; falls back to runtime/leonardo when the open workspace is a Leonardo compiler checkout."
+        },
+        "leonardo.lspPath": {
+          "type": "string",
+          "default": "leonardo-lsp",
+          "description": "Path to the leonardo-lsp language server binary. Defaults to 'leonardo-lsp' on $PATH; falls back to target/debug/leonardo-lsp when the open workspace is a Leonardo compiler checkout. If the server can't be started, diagnostics fall back to the leonardo-c check-based path and go-to-definition/hover are simply unavailable."
+        },
+        "leonardo.debug.engine": {
+          "type": "string",
+          "enum": [
+            "gdb",
+            "lldb"
+          ],
+          "default": "gdb",
+          "description": "Debugger engine cppdbg should drive. Both must produce DWARF-compatible stepping over Leonardo's --debug output; gdb is the engine this project's own debugging work was validated against."
+        }
+      }
+    },
+    "debuggers": [
+      {
+        "type": "leonardo",
+        "label": "Leonardo",
+        "languages": [
+          "leonardo"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The .leo file to build and debug.",
+                "default": "${file}"
+              },
+              "stopAtEntry": {
+                "type": "boolean",
+                "description": "Stop at the entry module's first line.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "leonardo",
+            "request": "launch",
+            "name": "Leonardo: Debug current file",
+            "program": "${file}",
+            "stopAtEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Leonardo: Debug current file",
+            "description": "Build the current .leo file with --debug and launch it under cppdbg/gdb.",
+            "body": {
+              "type": "leonardo",
+              "request": "launch",
+              "name": "Leonardo: Debug current file",
+              "program": "^\"\\${file}\"",
+              "stopAtEntry": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -w -p ./",
+    "build-grammar": "ts-node scripts/build-grammar.ts",
+    "build-sdk-index": "ts-node scripts/build-sdk-index.ts",
+    "test:grammar": "ts-node scripts/test-grammar.ts",
+    "test:diagnostics": "ts-node scripts/test-diagnostics.ts",
+    "test": "npm run compile && npm run test:grammar && npm run test:diagnostics",
+    "prepackage": "npm run build-grammar && npm run build-sdk-index && npm run compile",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.0.0"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

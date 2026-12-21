@@ -1,0 +1,3 @@
+[package]
+name = "gcp.firestore"
+version = "0.1.0"

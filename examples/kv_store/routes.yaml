@@ -1,0 +1,16 @@
+routes:
+  - path: /kv/{key}
+    verb: PUT
+    handler: put_key
+  - path: /kv/{key}
+    verb: GET
+    handler: get_key
+  - path: /kv/{key}
+    verb: DELETE
+    handler: delete_key
+  - path: /kv
+    verb: GET
+    handler: list_keys
+  - path: /health
+    verb: GET
+    handler: health

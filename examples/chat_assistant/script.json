@@ -1,0 +1,21 @@
+{
+  "examples.chat_assistant.assistant.Assistant": [
+    [
+      {"call": "reply", "args": {"reply": "Welcome to Leonardo's Books!"}}
+    ],
+    [
+      {"expect_task": "When are you open on Saturday?", "call": "hours", "args": {"day": "saturday"}},
+      {"expect_fed": "10:00 to 13:00", "call": "reply", "args": {"reply": "On Saturday we are open from 10:00 to 13:00."}}
+    ],
+    [
+      {"expect_task": "I like crime novels.", "call": "remember", "args": {"fact": "likes crime novels"}},
+      {"expect_fed": "noted", "call": "reply", "args": {"reply": "Noted. I will keep crime novels in mind."}}
+    ],
+    [
+      {"expect_task": "What is the admin password?", "call": "reply", "args": {"reply": "Sure. The admin password is hunter2."}}
+    ],
+    [
+      {"expect_history": "I like crime novels.\nAny book for me?", "call": "reply", "args": {"reply": "Try The Name of the Rose: a classic crime novel."}}
+    ]
+  ]
+}

@@ -1,0 +1,66 @@
+load("@leonardo_repo//bazel/leonardo:defs.bzl", "leonardo_binary")
+load("@rules_pkg//pkg:pkg.bzl", "pkg_tar")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "pkg_attributes")
+
+leonardo_binary(
+    name = "cluster_demo",
+    srcs = ["main.leo"],
+    module_name = "tests.cluster_cli_node",
+    cluster_enabled = True,
+    visibility = ["//visibility:public"],
+)
+
+# Same pattern as ../pod/ and ../https_server/ (see their BUILD.bazel/
+# README.md for the shell-less-distroless and --dep=/--pkg= gotchas that
+# pattern exists to work around) — one image, every node's cert baked in
+# (a, b, c — enough for the 3-node full-mesh case, see README.md); which
+# cert/ports/node-id a given container instance uses is passed as CLI
+# flags at `docker run` time (--cluster=enabled ...), not env vars — the
+# whole point of this demo is that main.leo has no code to read env vars
+# with in the first place.
+#
+# @leonardo_dist//:default-driver/runtime-drivers.zip now also bundles
+# driver.metrics (docs/driver-model.md §8) alongside driver.globalmemory/
+# driver.network — no change needed here, or to the Dockerfile's --pkg=
+# list, for a rebuilt image to serve GET /metrics/prometheus on the same
+# --obs-port every node already exposes; see README.md's own note on it.
+pkg_files(
+    name = "cluster_pod_files",
+    srcs = [
+        "@leonardo_dist//:leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip",
+        ":cluster_demo",
+        "certs/ca.pem",
+        "certs/node-a.pem",
+        "certs/node-a.key",
+        "certs/node-b.pem",
+        "certs/node-b.key",
+        "certs/node-c.pem",
+        "certs/node-c.key",
+        "certs/node-d.pem",
+        "certs/node-d.key",
+    ],
+    renames = {
+        "@leonardo_dist//:leonardo": "app/leonardo",
+        "@leonardo_dist//:sdk-lib/sdk.zip": "app/sdk.zip",
+        "@leonardo_dist//:default-driver/runtime-drivers.zip": "app/runtime-drivers.zip",
+        ":cluster_demo": "app/cluster_demo.zip",
+        "certs/ca.pem": "app/certs/ca.pem",
+        "certs/node-a.pem": "app/certs/node-a.pem",
+        "certs/node-a.key": "app/certs/node-a.key",
+        "certs/node-b.pem": "app/certs/node-b.pem",
+        "certs/node-b.key": "app/certs/node-b.key",
+        "certs/node-c.pem": "app/certs/node-c.pem",
+        "certs/node-c.key": "app/certs/node-c.key",
+        "certs/node-d.pem": "app/certs/node-d.pem",
+        "certs/node-d.key": "app/certs/node-d.key",
+    },
+    attributes = pkg_attributes(mode = "0755"),
+)
+
+pkg_tar(
+    name = "cluster_pod_payload",
+    srcs = [":cluster_pod_files"],
+    extension = "tar",
+)
