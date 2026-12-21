@@ -27,5 +27,5 @@ cd leonardo-linux-x64
 ./leonardo-c --version
 ```
 
-Then follow `README.md` inside the package. What changed in this version:
+Then follow the [quickstart](../../../docs/quickstart.md). What changed in this version:
 [release notes](../RELEASE-NOTES.md).

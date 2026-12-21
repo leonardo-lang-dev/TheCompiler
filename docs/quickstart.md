@@ -5,34 +5,55 @@ page is deliberately narrow — for the full language, see
 [`docs/leonardo-spec.md`](leonardo-spec.md); for every compiler/runtime
 flag, see [`docs/cli-reference.md`](cli-reference.md).
 
-## 1. Install (no build required)
+## 1. Install
 
-Leonardo ships a self-contained, prebuilt Linux x86-64 package right in
-the repo — no LLVM, no Rust toolchain, no C compiler needed on your
-machine. (Building from source is also possible — see the root
-[`README.md`](../README.md) — but that pulls in LLVM 20/lld/Polly and
-takes 30+ minutes; this page uses the prebuilt path so "under 10
-minutes" is actually true.)
+Leonardo ships as a ready-to-run package: no LLVM, no Rust toolchain, no
+C compiler needed on your machine. Download it from the
+[latest release](https://github.com/leonardo-lang-dev/TheCompiler/releases/latest),
+or from the [`releases/`](../releases/) folder of this repository, where
+each version has a `Linux/` and a `Windows/` folder.
+
+You need an x86-64 CPU with AVX2 (most made since 2015).
+
+### Linux x86-64
+
+glibc 2.34 or later (Ubuntu 22.04+, Debian 12+, RHEL 9+), with `libxml2`,
+`zlib` and `zstd` (on Ubuntu and Debian:
+`sudo apt install libxml2 zlib1g libzstd1`).
 
 ```bash
-git clone https://github.com/gbuccini/leonardo.git
-cd leonardo
-tar -xzf distribution/leonardo-linux-x64.tar.gz
+tar -xzf leonardo-0.7.5-linux-x64.tar.gz
 cd leonardo-linux-x64
+./leonardo-c --version
 ```
 
-You now have two binaries in this directory: `leonardo-c` (the
-compiler) and `leonardo` (the runtime that executes a compiled
-package) — the same `javac`/`java` split. Everything below is run from
-inside this `leonardo-linux-x64/` directory, so both binaries can find
-the standard library sitting next to them.
+### Windows x64
 
-*The steps here use the Linux x86-64 package. For Windows x64 there is
-`distribution/leonardo-windows-x64.zip` (or the same as `.tar.gz`): unpack it
-and add the folder to `PATH` (see
-[`distribution/README-windows.md`](../distribution/README-windows.md)).
-Its binaries are not code-signed yet, so Windows 11 with Smart App Control
-on may block them. No macOS or ARM yet.*
+Windows 10 or 11. Extract `leonardo-0.7.5-windows-x64.zip`, then in
+PowerShell:
+
+```powershell
+cd leonardo-windows-x64
+.\leonardo-c.exe --version
+```
+
+The executables are not code-signed yet: SmartScreen may ask for
+confirmation, and Windows 11 with Smart App Control on may block them.
+The package's own `README.md` has the details. No macOS or ARM yet.
+
+### Check the download (recommended)
+
+Each release folder has `SHA256SUMS` and its signature. How to check them
+takes two commands: see [`releases/README.md`](../releases/README.md).
+
+### What you have
+
+Two programs: `leonardo-c` (the compiler) and `leonardo` (the runtime
+that runs a compiled package), the same split as `javac` and `java`.
+Everything below runs from inside the package's folder, so both find the
+standard library next to them. The commands are written for Linux; on
+Windows, write `.\leonardo-c.exe` for `./leonardo-c` and `.\leonardo.exe`
+for `./leonardo`, and create the `.leo` files with any editor.
 
 ## 2. Hello, world
 
@@ -59,8 +80,8 @@ A few things worth knowing before you even run it:
 - `import io.console` brings in the standard-library print function;
   you call it by its full dotted path (`io.console.println`), not a
   bare local name.
-- `run()` is the entry point `leonardo` calls when you name this module
-  on the command line (§3).
+- `run()` is the entry point: `leonardo` calls it in the module you name
+  on its command line (§3).
 
 ## 3. Run it
 
@@ -82,10 +103,18 @@ Hello, world!
 The `driver.loader.bootstrap` line is the default single-node cluster
 driver announcing it's ready — every program prints it once, even a
 one-node "hello world" (see §4). If you want *only* your program's own
-output, redirect stderr:
+output, redirect stderr (`2>$null` in PowerShell):
 
 ```bash
 ./leonardo-c run hello.leo 2>/dev/null
+```
+
+To deploy a program, build it into a package once and run the package
+with the runtime, naming the module whose `run()` starts it:
+
+```bash
+./leonardo-c build hello.leo -o hello.zip
+./leonardo hello.zip hello 2>/dev/null
 ```
 
 One side effect worth knowing about: every run writes `leonardo-debug.log`
@@ -140,13 +169,14 @@ contract on faith from this example alone. There's no lightweight way
 to fake node identity into a single-process demo without giving you a
 false impression (a bare thread or process ID looks the same whether a
 call was scheduler-placed or not, since single-node mode runs every
-call as a thread in one process either way). What real, visible,
-multi-node proof looks like instead: `runtime/demo_cluster_webserver_4node.sh`
-in this repo actually launches four separate `leonardo` nodes and
-verifies cluster state and an HTTP-serving example genuinely propagate
-across all of them — read that script's own header comment, then run
-it, if you want to see the distribution story with more than one
-machine involved.
+call as a thread in one process either way).
+
+A real cluster is several `leonardo` processes started with
+`--cluster=enabled`, mutual-TLS certificates, and the address of a node
+to join (`--gossip-node=`): the flags are in
+[`docs/cli-reference.md`](cli-reference.md) §2.2. For a program that
+counts primes across two nodes without a line of cluster code, see
+[`examples/distributed_primes/`](../examples/distributed_primes/main.leo).
 
 A third modifier, `sync fn`, is the tightest guarantee: same node
 *and* same thread as the caller, no scheduling at all — for code that
@@ -158,9 +188,12 @@ that mutate private fields in place.
 
 | Want to... | Read |
 |---|---|
-| See the whole language (types, interfaces, generics, `Result`/`Option`, streams) | [`docs/leonardo-spec.md`](leonardo-spec.md) |
+| See the whole language (types, interfaces, generics, `Result`/`Option`, streams, agents) | [`docs/leonardo-spec.md`](leonardo-spec.md) |
+| Use the standard library, with an example for every module | [`docs/sdk-guide.md`](sdk-guide.md) |
 | Look up a compiler/runtime flag | [`docs/cli-reference.md`](cli-reference.md) |
+| Understand how memory is managed (Bottega) | [`docs/memory.md`](memory.md) |
 | Depend on someone else's Leonardo package | [`docs/package-manager.md`](package-manager.md) |
 | Get syntax highlighting, diagnostics, and debugging in VS Code | [`editor/vscode-leonardo/README.md`](../editor/vscode-leonardo/README.md) |
-| See real example programs (150+ `.leo` files) | `tests/` — `cd tests && bash run_all.sh` runs all of them |
-| Understand what's built vs. still in progress | [`docs/roadmap.md`](roadmap.md) |
+| Have an AI assistant write Leonardo for you | give it [`docs/llm-guide.md`](llm-guide.md) |
+| See real programs: web servers, a REST cluster, a job queue, an AI chat assistant | [`examples/`](../examples/) |
+| See every standard-library module in use | the SDK's own tests, [`tests/sdk_*.leo`](../tests/) |

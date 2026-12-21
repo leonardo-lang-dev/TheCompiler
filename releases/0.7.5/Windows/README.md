@@ -30,7 +30,8 @@ Extract the zip, open a terminal in `leonardo-windows-x64`, and run:
 .\leonardo-c.exe --version
 ```
 
-Then follow `README.md` inside the package. What changed in this version:
+Then follow the [quickstart](../../../docs/quickstart.md); the package's own `README.md`
+has the Windows details. What changed in this version:
 [release notes](../RELEASE-NOTES.md).
 
 The executables are not code-signed yet: Windows SmartScreen may ask for
